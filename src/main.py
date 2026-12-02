@@ -2,7 +2,9 @@ import pygame
 
 from entities.player import Player
 from game_context import GameContext
-from entities.enemy import Enemy, EnemyAction
+from entities.enemy import Enemy
+from move_types import MoveType
+from shot_types import ShotType
 
 if __name__ == "__main__":
     # pygame setup
@@ -13,7 +15,7 @@ if __name__ == "__main__":
     context = GameContext(screen)
 
     player = Player(context, screen.get_width() / 2, screen.get_height() / 2, pygame.Surface((64, 64)))
-    enemy = Enemy(context, 0, 0, pygame.Surface((13,13)), 10, [EnemyAction(Enemy.wait, (600,)), EnemyAction(Enemy.move, (50, 45))])
+    enemy = Enemy(context, 0, 0, pygame.Surface((13,13)), 10, MoveType(), ShotType())
 
     while running:
         # poll for events

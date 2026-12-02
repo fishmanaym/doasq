@@ -12,7 +12,7 @@ class Player(Entity):
         self.lives = lives
         self.default_movement_speed = movement_speed
         self.movement_speed = movement_speed
-        self.focused = False;
+        self.focused = False
 
 
     def move(self, direction) -> None:

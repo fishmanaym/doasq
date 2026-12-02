@@ -4,8 +4,8 @@ import pygame
 from entities.entity import Entity
 from game_context import GameContext
 
-from src.move_types import MoveType
-from src.shot_types import ShotType
+from move_types import MoveType
+from shot_types import ShotType
 
 
 class Enemy(Entity):
