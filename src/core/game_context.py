@@ -2,7 +2,14 @@ import pygame
 
 
 class GameContext:
-    def __init__(self, screen: pygame.Surface, up_key=pygame.K_w, down_key=pygame.K_s, left_key=pygame.K_a, right_key=pygame.K_d) -> None:
+    def __init__(
+        self,
+        screen: pygame.Surface,
+        up_key: int = pygame.K_w,
+        down_key: int = pygame.K_s,
+        left_key: int = pygame.K_a,
+        right_key: int = pygame.K_d,
+    ) -> None:
         self.screen = screen
         self.clock = pygame.time.Clock()
         self.dt = 0.1
@@ -11,5 +18,5 @@ class GameContext:
         self.up_key = up_key
         self.down_key = down_key
 
-    def update_dt(self):
+    def update_dt(self) -> None:
         self.dt = self.clock.tick(60) / 1000

@@ -1,15 +1,13 @@
 import pygame
-
-from game_context import GameContext
+from core.game_context import GameContext
 
 
 class Entity:
-    def __init__(self, context:GameContext, x: float, y: float, sprite: pygame.Surface) -> None:
+    def __init__(self, context: GameContext, x: float, y: float, sprite: pygame.Surface) -> None:
         self.x = x
         self.y = y
         self.sprite = sprite
         self.context = context
-
 
     def draw(self):
         self.context.screen.blit(self.sprite, (self.x, self.y))
