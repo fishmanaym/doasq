@@ -4,6 +4,7 @@ from entities import Enemy, Player
 
 from core.entity_manager import EntityManager
 from core.game_context import GameContext
+from core.spawn_scheduler import SpawnScheduler, v_pattern_positions
 
 
 class Game:
@@ -22,10 +23,70 @@ class Game:
             pygame.Surface((64, 64)),
         )
         self.entity_manager = EntityManager(player=self.player)
-        self.entity_manager.add_enemy(
-            Enemy(
-                self.context, 0, 0, pygame.Surface((13, 13)), 10, MoveType(), ShotType()
-            )
+        self.spawn_scheduler = SpawnScheduler(self.entity_manager)
+
+        # Sample single enemy spawn
+        self.spawn_scheduler.add_spawn(
+            spawn_time=5.0,
+            factory=lambda: Enemy(
+                self.context,
+                x=self.screen.get_width() / 2,
+                y=100.0,
+                sprite=pygame.Surface((24, 24)),
+                hp=10,
+                move_type=MoveType(),
+                shot_type=ShotType(),
+            ),
+        )
+
+        # Sample enemy spawn wave in a V pattern (point_down=True)
+        positions = v_pattern_positions(
+            center_x=self.screen.get_width() / 2,
+            vertex_y=600.0,
+            count=5,
+            spacing_x=60.0,
+            spacing_y=35.0,
+            point_down=True,
+        )
+        self.spawn_scheduler.add_wave(
+            spawn_time=15.0,
+            factories=[
+                lambda x=x, y=y: Enemy(
+                    self.context,
+                    x=x,
+                    y=y,
+                    sprite=pygame.Surface((24, 24)),
+                    hp=10,
+                    move_type=MoveType(),
+                    shot_type=ShotType(),
+                )
+                for x, y in positions
+            ],
+        )
+
+        # Sample enemy spawn wave in a ∧ pattern (point_down=False)
+        positions = v_pattern_positions(
+            center_x=self.screen.get_width() / 2,
+            vertex_y=200.0,
+            count=5,
+            spacing_x=150.0,
+            spacing_y=100.0,
+            point_down=False,
+        )
+        self.spawn_scheduler.add_wave(
+            spawn_time=20.0,
+            factories=[
+                lambda x=x, y=y: Enemy(
+                    self.context,
+                    x=x,
+                    y=y,
+                    sprite=pygame.Surface((24, 24)),
+                    hp=10,
+                    move_type=MoveType(),
+                    shot_type=ShotType(),
+                )
+                for x, y in positions
+            ],
         )
 
     def handle_events(self) -> None:
@@ -43,6 +104,7 @@ class Game:
         self.player.move(direction)
 
     def update(self) -> None:
+        self.spawn_scheduler.check_spawn(self.context.elapsed_time)
         self.entity_manager.update()
 
     def draw(self) -> None:

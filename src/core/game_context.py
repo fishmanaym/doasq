@@ -13,6 +13,7 @@ class GameContext:
         self.screen = screen
         self.clock = pygame.time.Clock()
         self.dt = 0.1
+        self.elapsed_time = 0.0
         self.left_key = left_key
         self.right_key = right_key
         self.up_key = up_key
@@ -20,3 +21,4 @@ class GameContext:
 
     def update_dt(self) -> None:
         self.dt = self.clock.tick(60) / 1000
+        self.elapsed_time += self.dt
