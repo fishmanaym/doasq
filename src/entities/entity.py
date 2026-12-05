@@ -10,4 +10,5 @@ class Entity:
         self.context = context
 
     def draw(self):
-        self.context.screen.blit(self.sprite, (self.x, self.y))
+        rect = self.sprite.get_rect(center=(round(self.x), round(self.y)))
+        self.context.screen.blit(self.sprite, rect)

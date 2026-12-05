@@ -34,11 +34,13 @@ class Player(Entity):
         self.__move_vertical(movement * direction[1])
 
     def __move_horizontal(self, movement: float) -> None:
-        self.x = min(
-            max(0, self.x + movement), self.context.screen.width - self.sprite.width
-        )
+        half_width = self.sprite.get_width() / 2
+        min_x = half_width
+        max_x = self.context.screen.get_width() - half_width
+        self.x = min(max(min_x, self.x + movement), max_x)
 
     def __move_vertical(self, movement: float) -> None:
-        self.y = min(
-            max(0, self.y + movement), self.context.screen.height - self.sprite.height
-        )
+        half_height = self.sprite.get_height() / 2
+        min_y = half_height
+        max_y = self.context.screen.get_height() - half_height
+        self.y = min(max(min_y, self.y + movement), max_y)

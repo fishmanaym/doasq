@@ -2,6 +2,7 @@ import pygame
 from behaviors import MoveType, ShotType
 from entities import Enemy, Player
 
+from core.assets import load_sprite
 from core.entity_manager import EntityManager
 from core.game_context import GameContext
 from core.spawn_scheduler import SpawnScheduler, v_pattern_positions
@@ -16,11 +17,14 @@ class Game:
         self.running = True
         self.context = GameContext(self.screen)
 
+        self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(37, 100))
+        self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(100, 55))
+
         self.player = Player(
             self.context,
             self.screen.get_width() / 2,
             self.screen.get_height() / 2,
-            pygame.Surface((64, 64)),
+            self.player_sprite,
         )
         self.entity_manager = EntityManager(player=self.player)
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
@@ -32,7 +36,7 @@ class Game:
                 self.context,
                 x=self.screen.get_width() / 2,
                 y=100.0,
-                sprite=pygame.Surface((24, 24)),
+                sprite=self.enemy_sprite,
                 hp=10,
                 move_type=MoveType(),
                 shot_type=ShotType(),
@@ -44,7 +48,7 @@ class Game:
             center_x=self.screen.get_width() / 2,
             vertex_y=600.0,
             count=5,
-            spacing_x=60.0,
+            spacing_x=100.0,
             spacing_y=35.0,
             point_down=True,
         )
@@ -55,7 +59,7 @@ class Game:
                     self.context,
                     x=x,
                     y=y,
-                    sprite=pygame.Surface((24, 24)),
+                    sprite=self.enemy_sprite,
                     hp=10,
                     move_type=MoveType(),
                     shot_type=ShotType(),
@@ -80,7 +84,7 @@ class Game:
                     self.context,
                     x=x,
                     y=y,
-                    sprite=pygame.Surface((24, 24)),
+                    sprite=self.enemy_sprite,
                     hp=10,
                     move_type=MoveType(),
                     shot_type=ShotType(),
