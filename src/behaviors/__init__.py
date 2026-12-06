@@ -6,7 +6,7 @@ from behaviors.move_types import (
     StraightMove,
     WaitMove,
 )
-from behaviors.shot_types import NoShot, ShotType
+from behaviors.shot_types import NoShot, ShotType, BasicShot
 
 __all__ = [
     "MoveSequence",
@@ -14,6 +14,7 @@ __all__ = [
     "MoveType",
     "NoShot",
     "ShotType",
+    "BasicShot",
     "SinusoidalMove",
     "StraightMove",
     "WaitMove",

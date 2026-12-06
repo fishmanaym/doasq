@@ -2,7 +2,7 @@ from math import pi
 
 import pygame
 
-from behaviors import MoveToTarget, NoShot, SinusoidalMove, StraightMove
+from behaviors import MoveToTarget, BasicShot, NoShot, SinusoidalMove, StraightMove
 from core.assets import load_sprite
 from core.entity_manager import EntityManager
 from core.game_context import GameContext
@@ -21,6 +21,7 @@ class Game:
 
         self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(37, 100))
         self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(100, 55))
+        self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(30, 30))
 
         self.player = Player(
             self.context,
@@ -29,6 +30,7 @@ class Game:
             self.player_sprite,
         )
         self.entity_manager = EntityManager(player=self.player)
+        self.context.entity_manager = self.entity_manager
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
 
         # Sample single enemy spawn
@@ -41,7 +43,11 @@ class Game:
                 sprite=self.enemy_sprite,
                 hp=10,
                 move_type=SinusoidalMove(pi, 1500, 70, 1.5),
-                shot_type=NoShot(),
+                shot_type=BasicShot(
+                    bullet_sprite=self.bullet_sprite,
+                    bullet_move_type=StraightMove(0, 300),
+                    cooldown=1.0
+                ),
             ),
         )
 

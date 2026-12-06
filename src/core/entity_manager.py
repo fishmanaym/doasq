@@ -1,5 +1,6 @@
 from entities.enemy import Enemy
 from entities.player import Player
+from entities.bullet import Bullet
 
 
 class EntityManager:
@@ -8,6 +9,7 @@ class EntityManager:
     def __init__(self, player: Player | None = None) -> None:
         self.player = player
         self.enemies: list[Enemy] = []
+        self.bullets: list[Bullet] = []
 
     def add_enemy(self, enemy: Enemy) -> None:
         self.enemies.append(enemy)
@@ -19,11 +21,20 @@ class EntityManager:
         if enemy in self.enemies:
             self.enemies.remove(enemy)
 
+    def add_bullet(self, bullet: Bullet) -> None:
+        self.bullets.append(bullet)
+
     def update(self) -> None:
         for enemy in self.enemies:
             enemy.act()
 
+        for bullet in self.bullets:
+            bullet.update()
+
         self.enemies = [enemy for enemy in self.enemies if enemy.is_alive]
+
+        """Filtrar balas que sigan vivas o dentro de la pantalla"""
+        self.bullets = [bullet for bullet in self.bullets if getattr(bullet, "is_alive", True)]
 
     def draw(self) -> None:
         if self.player is not None:
@@ -32,5 +43,9 @@ class EntityManager:
         for enemy in self.enemies:
             enemy.draw()
 
+        for bullet in self.bullets:
+            bullet.draw()
+
     def clear(self) -> None:
         self.enemies.clear()
+        self.bullets.clear()

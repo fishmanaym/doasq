@@ -28,4 +28,12 @@ class Enemy(Entity):
 
     def act(self) -> None:
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-        self.__shoot()
+        
+        """Se obtiene el tiempo actual en segundos."""
+        current_time = pygame.time.get_ticks() / 1000.0
+
+        """Se crea el disparo pasando la posición, timepo y contexto."""
+        new_bullet = self.__shoot(self.x, self.y, current_time, self.context)
+
+        if new_bullet:
+            self.context.entity_manager.add_bullet(new_bullet)
