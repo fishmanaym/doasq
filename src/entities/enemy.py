@@ -1,8 +1,8 @@
 import pygame
+
 from behaviors.move_types import MoveType
 from behaviors.shot_types import ShotType
 from core.game_context import GameContext
-
 from entities.entity import Entity
 
 
@@ -27,5 +27,5 @@ class Enemy(Entity):
         return self.hp > 0
 
     def act(self) -> None:
-        self.__move()
+        self.x, self.y = self.__move((self.x, self.y), self.context.dt)
         self.__shoot()

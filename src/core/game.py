@@ -1,11 +1,13 @@
-import pygame
-from behaviors import MoveType, ShotType
-from entities import Enemy, Player
+from math import pi
 
+import pygame
+
+from behaviors import MoveToTarget, NoShot, SinusoidalMove, StraightMove
 from core.assets import load_sprite
 from core.entity_manager import EntityManager
 from core.game_context import GameContext
 from core.spawn_scheduler import SpawnScheduler, v_pattern_positions
+from entities import Enemy, Player
 
 
 class Game:
@@ -34,12 +36,12 @@ class Game:
             spawn_time=5.0,
             factory=lambda: Enemy(
                 self.context,
-                x=self.screen.get_width() / 2,
+                x=self.screen.get_width(),
                 y=100.0,
                 sprite=self.enemy_sprite,
                 hp=10,
-                move_type=MoveType(),
-                shot_type=ShotType(),
+                move_type=SinusoidalMove(pi, 1500, 70, 1.5),
+                shot_type=NoShot(),
             ),
         )
 
@@ -61,8 +63,8 @@ class Game:
                     y=y,
                     sprite=self.enemy_sprite,
                     hp=10,
-                    move_type=MoveType(),
-                    shot_type=ShotType(),
+                    move_type=StraightMove(0, 100),
+                    shot_type=NoShot(),
                 )
                 for x, y in positions
             ],
@@ -86,8 +88,8 @@ class Game:
                     y=y,
                     sprite=self.enemy_sprite,
                     hp=10,
-                    move_type=MoveType(),
-                    shot_type=ShotType(),
+                    move_type=MoveToTarget((15, 15), 1000),
+                    shot_type=NoShot(),
                 )
                 for x, y in positions
             ],
