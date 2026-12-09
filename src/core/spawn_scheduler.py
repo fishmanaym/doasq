@@ -1,3 +1,4 @@
+import bisect
 from dataclasses import dataclass
 from typing import Callable
 
@@ -11,7 +12,6 @@ SpawnResult = Enemy | list[Enemy]
 class ScheduledSpawn:
     spawn_time: float
     factory: Callable[[], SpawnResult]
-    spawned: bool = False
 
 
 class SpawnScheduler:
@@ -20,20 +20,24 @@ class SpawnScheduler:
         self.spawns: list[ScheduledSpawn] = []
 
     def add_spawn(self, spawn_time: float, factory: Callable[[], SpawnResult]) -> None:
-        self.spawns.append(ScheduledSpawn(spawn_time=spawn_time, factory=factory))
+        # Keep descending by spawn_time so check_spawn can pop() in O(1).
+        # It's sorted in reverse because pop() is O(1) but pop(0) is O(N).
+        bisect.insort(
+            self.spawns,
+            ScheduledSpawn(spawn_time=spawn_time, factory=factory),
+            key=lambda s: -s.spawn_time,
+        )
 
     def add_wave(self, spawn_time: float, factories: list[Callable[[], Enemy]]) -> None:
         self.add_spawn(spawn_time, lambda: [make_enemy() for make_enemy in factories])
 
     def check_spawn(self, current_time: float) -> None:
-        for item in self.spawns:
-            if not item.spawned and current_time >= item.spawn_time:
-                created = item.factory()
-                if isinstance(created, list):
-                    self.entity_manager.add_enemies(created)
-                else:
-                    self.entity_manager.add_enemy(created)
-                item.spawned = True
+        while self.spawns and current_time >= self.spawns[-1].spawn_time:
+            created = self.spawns.pop().factory()
+            if isinstance(created, list):
+                self.entity_manager.add_enemies(created)
+            else:
+                self.entity_manager.add_enemy(created)
 
 
 def v_pattern_positions(
