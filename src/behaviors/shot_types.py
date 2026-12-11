@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import Any
-from entities.bullet import Bullet
-from behaviors.move_types import MoveType
+
 import pygame
+
+from behaviors.move_types import MoveType
+from entities.bullet import Bullet
 
 
 def get_player_position():
@@ -23,9 +25,8 @@ class ShotType(ABC):
 
     @abstractmethod
     def __call__(self, x: float, y: float, current_time: float, *args: Any, **kwds: Any) -> Any:
-        """Invoca el disparo como si fuera una función. Devuelve una bala (o lista de balas) si puede disparar, 
+        """Invoca el disparo como si fuera una función. Devuelve una bala (o lista de balas) si puede disparar,
         o None si está en cooldown"""
-        pass
 
 
 class NoShot(ShotType):

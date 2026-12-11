@@ -1,8 +1,8 @@
 from math import sqrt
 
 import pygame
-from core.game_context import GameContext
 
+from core.game_context import GameContext
 from entities.entity import Entity
 
 

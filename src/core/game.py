@@ -2,7 +2,7 @@ from math import pi
 
 import pygame
 
-from behaviors import MoveToTarget, BasicShot, NoShot, SinusoidalMove, StraightMove
+from behaviors import BasicShot, MoveToTarget, NoShot, SinusoidalMove, StraightMove
 from core.assets import load_sprite
 from core.entity_manager import EntityManager
 from core.game_context import GameContext
@@ -46,7 +46,7 @@ class Game:
                 shot_type=BasicShot(
                     bullet_sprite=self.bullet_sprite,
                     bullet_move_type=StraightMove(0, 300),
-                    cooldown=1.0
+                    cooldown=1.0,
                 ),
             ),
         )

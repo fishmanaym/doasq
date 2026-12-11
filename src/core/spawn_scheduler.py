@@ -1,6 +1,6 @@
 import bisect
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from core.entity_manager import EntityManager
 from entities.enemy import Enemy
