@@ -2,12 +2,16 @@ from math import pi
 
 import pygame
 
-from behaviors import BasicShot, MoveToTarget, NoShot, SinusoidalMove, StraightMove
-from core.assets import load_sprite
-from core.entity_manager import EntityManager
-from core.game_context import GameContext
-from core.spawn_scheduler import SpawnScheduler, v_pattern_positions
-from entities import Enemy, Player
+from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
+from behaviors.shot_types import BasicShot, NoShot
+from entities.enemy import Enemy
+from entities.player import Player
+
+from .assets import load_sprite
+from .entity_manager import EntityManager
+from .game_context import GameContext
+from .renderer import Renderer
+from .spawn_scheduler import SpawnScheduler, v_pattern_positions
 
 
 class Game:
@@ -15,9 +19,10 @@ class Game:
 
     def __init__(self, width: int = 1280, height: int = 720) -> None:
         pygame.init()
-        self.screen = pygame.display.set_mode((width, height))
         self.running = True
-        self.context = GameContext(self.screen)
+        self.renderer = Renderer(width, height)
+        playfield = self.renderer.playfield
+        self.context = GameContext(playfield)
 
         self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(37, 100))
         self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(100, 55))
@@ -25,8 +30,8 @@ class Game:
 
         self.player = Player(
             self.context,
-            self.screen.get_width() / 2,
-            self.screen.get_height() / 2,
+            playfield.get_width() / 2,
+            playfield.get_height() / 2,
             self.player_sprite,
         )
         self.entity_manager = EntityManager(player=self.player)
@@ -38,7 +43,7 @@ class Game:
             spawn_time=5.0,
             factory=lambda: Enemy(
                 self.context,
-                x=self.screen.get_width(),
+                x=playfield.get_width(),
                 y=100.0,
                 sprite=self.enemy_sprite,
                 hp=10,
@@ -53,7 +58,7 @@ class Game:
 
         # Sample enemy spawn wave in a V pattern (point_down=True)
         positions = v_pattern_positions(
-            center_x=self.screen.get_width() / 2,
+            center_x=playfield.get_width() / 2,
             vertex_y=600.0,
             count=5,
             spacing_x=100.0,
@@ -78,7 +83,7 @@ class Game:
 
         # Sample enemy spawn wave in a ∧ pattern (point_down=False)
         positions = v_pattern_positions(
-            center_x=self.screen.get_width() / 2,
+            center_x=playfield.get_width() / 2,
             vertex_y=200.0,
             count=5,
             spacing_x=150.0,
@@ -120,9 +125,7 @@ class Game:
         self.entity_manager.update()
 
     def draw(self) -> None:
-        self.screen.fill("purple")
-        self.entity_manager.draw()
-        pygame.display.flip()
+        self.renderer.render(self.entity_manager)
 
     def run(self) -> None:
         while self.running:

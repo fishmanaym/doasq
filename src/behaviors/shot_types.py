@@ -3,8 +3,9 @@ from typing import Any
 
 import pygame
 
-from behaviors.move_types import MoveType
 from entities.bullet import Bullet
+
+from .move_types import MoveType
 
 
 def get_player_position():

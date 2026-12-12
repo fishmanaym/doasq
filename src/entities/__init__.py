@@ -1,5 +1,6 @@
-from entities.enemy import Enemy
-from entities.entity import Entity
-from entities.player import Player
+from .bullet import Bullet
+from .enemy import Enemy
+from .entity import Entity
+from .player import Player
 
-__all__ = ["Enemy", "Entity", "Player"]
+__all__ = ["Bullet", "Enemy", "Entity", "Player"]

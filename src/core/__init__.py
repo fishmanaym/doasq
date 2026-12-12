@@ -1,6 +1,7 @@
-from core.entity_manager import EntityManager
-from core.game import Game
-from core.game_context import GameContext
-from core.spawn_scheduler import SpawnScheduler
+from .entity_manager import EntityManager
+from .game import Game
+from .game_context import GameContext
+from .renderer import Renderer
+from .spawn_scheduler import SpawnScheduler
 
-__all__ = ["EntityManager", "Game", "GameContext", "SpawnScheduler"]
+__all__ = ["EntityManager", "Game", "GameContext", "Renderer", "SpawnScheduler"]

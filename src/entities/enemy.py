@@ -1,9 +1,16 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pygame
 
-from behaviors.move_types import MoveType
-from behaviors.shot_types import ShotType
-from core.game_context import GameContext
 from entities.entity import Entity
+
+# for avoiding circular references
+if TYPE_CHECKING:
+    from behaviors.move_types import MoveType
+    from behaviors.shot_types import ShotType
+    from core import GameContext
 
 
 class Enemy(Entity):
@@ -28,7 +35,7 @@ class Enemy(Entity):
 
     def act(self) -> None:
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-        
+
         """Se obtiene el tiempo actual en segundos."""
         current_time = pygame.time.get_ticks() / 1000.0
 
