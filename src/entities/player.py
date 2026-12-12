@@ -3,7 +3,8 @@ from math import sqrt
 import pygame
 
 from core.game_context import GameContext
-from entities.entity import Entity
+
+from .entity import Entity
 
 
 class Player(Entity):

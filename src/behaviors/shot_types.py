@@ -3,7 +3,7 @@ from typing import Any
 
 import pygame
 
-from entities.bullet import Bullet
+from entities import Bullet
 
 from .move_types import MoveType
 

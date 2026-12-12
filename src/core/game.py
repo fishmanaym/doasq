@@ -4,11 +4,9 @@ import pygame
 
 from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
 from behaviors.shot_types import BasicShot, NoShot
-from entities.enemy import Enemy
-from entities.player import Player
+from entities import Enemy, EntityManager, Player
 
 from .assets import load_sprite
-from .entity_manager import EntityManager
 from .game_context import GameContext
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions

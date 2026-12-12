@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from entities.entity import Entity
+from .entity import Entity
 
 # for avoiding circular references
 if TYPE_CHECKING:

@@ -2,9 +2,7 @@ import bisect
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from entities.enemy import Enemy
-
-from . import EntityManager
+from entities import Enemy, EntityManager
 
 SpawnResult = Enemy | list[Enemy]
 
