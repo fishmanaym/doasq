@@ -10,3 +10,4 @@ class Keybinds:
     left_key: int = pygame.K_a
     right_key: int = pygame.K_d
     focus_key: int = pygame.K_LSHIFT
+    shot_key: int = pygame.K_SPACE
