@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from entities.entity import Entity
+from .bullet import Bullet
+from .entity import Entity
 
 # for avoiding circular references
 if TYPE_CHECKING:
@@ -38,10 +39,6 @@ class Enemy(Entity):
         else:
             return not self._has_entered_screen
 
-    def act(self) -> None:
+    def act(self) -> list[Bullet]:
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-
-        """Se crean los disparos pasando la posición, tiempo y contexto."""
-        new_bullets = self.__shoot(self.x, self.y, self.context)
-
-        self.context.entity_manager.bullets.extend(new_bullets)
+        return self.__shoot(self.x, self.y, self.context.elapsed_time, self.context,)

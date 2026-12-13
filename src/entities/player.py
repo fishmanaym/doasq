@@ -52,7 +52,7 @@ class Player(Entity):
 
         self.last_shot_time = current_time
 
-        return self.__shoot(self.x, self.y - self.sprite.get_height() / 2, self.context)
+        return self.__shoot(self.x, self.y - self.sprite.get_height() / 2, self.context.elapsed_time, self.context)
 
     def __move_horizontal(self, movement: float) -> None:
         half_width = self.sprite.get_width() / 2
