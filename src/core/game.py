@@ -22,7 +22,7 @@ class Game:
         self.renderer = Renderer(width, height)
         playfield = self.renderer.playfield
         self.context = GameContext(playfield)
-        self.keybinds = Keybinds
+        self.keybinds = Keybinds()
 
         asset_manager = AssetManager()
         self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
