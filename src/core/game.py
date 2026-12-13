@@ -8,6 +8,7 @@ from entities import Enemy, EntityManager, Player
 
 from .assets import AssetManager, SpriteId
 from .game_context import GameContext
+from .keybinds import Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions
 
@@ -21,6 +22,7 @@ class Game:
         self.renderer = Renderer(width, height)
         playfield = self.renderer.playfield
         self.context = GameContext(playfield)
+        self.keybinds = Keybinds
 
         asset_manager = AssetManager()
         self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
@@ -113,10 +115,10 @@ class Game:
     def handle_input(self) -> None:
         keys = pygame.key.get_pressed()
         direction = (
-            keys[self.context.right_key] - keys[self.context.left_key],
-            keys[self.context.down_key] - keys[self.context.up_key],
+            keys[self.keybinds.right_key] - keys[self.keybinds.left_key],
+            keys[self.keybinds.down_key] - keys[self.keybinds.up_key],
         )
-        self.player.focused = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
+        self.player.focused = keys[self.keybinds.focus_key]
         self.player.move(direction)
 
     def update(self) -> None:
