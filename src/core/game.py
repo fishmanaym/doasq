@@ -23,8 +23,8 @@ class Game:
         self.context = GameContext(playfield)
 
         asset_manager = AssetManager()
-        self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(37, 100))
-        self.enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(100, 55))
+        self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
+        self.enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
         self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(30, 30))
 
         self.player = Player(

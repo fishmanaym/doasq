@@ -28,10 +28,15 @@ class Enemy(Entity):
         self.hp = hp
         self.__move = move_type
         self.__shoot = shot_type
+        self._has_entered_screen = False
 
     @property
     def is_alive(self) -> bool:
-        return self.hp > 0
+        if self.in_bounds:
+            self._has_entered_screen = True
+            return self.hp > 0 and self.in_bounds
+        else:
+            return not self._has_entered_screen
 
     def act(self) -> None:
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
