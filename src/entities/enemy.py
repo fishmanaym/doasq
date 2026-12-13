@@ -32,10 +32,11 @@ class Enemy(Entity):
 
     @property
     def is_alive(self) -> bool:
-        in_bounds = 0 <= self.x <= 1280 and 0 <= self.y <= 720
-        if in_bounds:
+        if self.in_bounds:
             self._has_entered_screen = True
-        return self.hp > 0 and (in_bounds or not self._has_entered_screen)
+            return self.hp > 0 and self.in_bounds
+        else:
+            return not self._has_entered_screen
 
     def act(self) -> None:
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)

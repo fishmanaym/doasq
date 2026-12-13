@@ -23,4 +23,4 @@ class Bullet(Entity):
 
     @property
     def is_alive(self) -> bool:
-        return 0 <= self.x <= 1280 and self.y <= 720
+        return self.in_bounds
