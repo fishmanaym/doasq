@@ -2,7 +2,9 @@ from math import sqrt
 
 import pygame
 
+from behaviors.shot_types import ShotType
 from core.game_context import GameContext
+from entities.bullet import Bullet
 from entities.entity import Entity
 
 
@@ -15,14 +17,20 @@ class Player(Entity):
         x: float,
         y: float,
         sprite: pygame.Surface,
+        shot_type: ShotType,
         lives=3,
         movement_speed=400,
+        cooldown=0.5,
     ) -> None:
         super().__init__(context, x, y, sprite)
         self.lives = lives
         self.default_movement_speed = movement_speed
         self.movement_speed = movement_speed
         self.focused = False
+        self.shooting = False
+        self.cooldown = cooldown
+        self.last_shot_time = -cooldown
+        self.__shoot = shot_type
 
     def move(self, direction) -> None:
         movement = self.movement_speed * self.context.dt
@@ -32,6 +40,19 @@ class Player(Entity):
             movement /= self.SQRT_2
         self.__move_horizontal(movement * direction[0])
         self.__move_vertical(movement * direction[1])
+
+    def act(self) -> list[Bullet]:
+        if not self.shooting:
+            return []
+        
+        current_time = self.context.elapsed_time
+
+        if current_time - self.last_shot_time < self.cooldown:
+            return []
+
+        self.last_shot_time = current_time
+
+        return self.__shoot(self.x, self.y - self.sprite.get_height() / 2, self.context)
 
     def __move_horizontal(self, movement: float) -> None:
         half_width = self.sprite.get_width() / 2

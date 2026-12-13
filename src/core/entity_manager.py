@@ -25,6 +25,9 @@ class EntityManager:
         self.bullets.append(bullet)
 
     def update(self) -> None:
+        if self.player is not None:
+            self.bullets.extend(self.player.act())
+
         for enemy in self.enemies:
             enemy.act()
 
@@ -33,8 +36,7 @@ class EntityManager:
 
         self.enemies = [enemy for enemy in self.enemies if enemy.is_alive]
 
-        """Filtrar balas que sigan vivas o dentro de la pantalla"""
-        self.bullets = [bullet for bullet in self.bullets if getattr(bullet, "is_alive", True)]
+        self.bullets = [bullet for bullet in self.bullets if bullet.is_alive]
 
     def draw(self) -> None:
         if self.player is not None:

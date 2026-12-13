@@ -26,13 +26,18 @@ class Game:
 
         self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(27, 75))
         self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(75, 42))
-        self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(30, 30))
+        self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(15, 15))
 
         self.player = Player(
             self.context,
             playfield.get_width() / 2,
             playfield.get_height() / 2,
             self.player_sprite,
+            shot_type=BasicShot(
+                bullet_sprite=self.bullet_sprite,
+                bullet_move_type=StraightMove(-pi / 2, 600),
+            ),
+            cooldown=0.5,
         )
         self.entity_manager = EntityManager(player=self.player)
         self.context.entity_manager = self.entity_manager
@@ -50,8 +55,7 @@ class Game:
                 move_type=SinusoidalMove(pi, 1500, 70, 1.5),
                 shot_type=BasicShot(
                     bullet_sprite=self.bullet_sprite,
-                    bullet_move_type=StraightMove(0, 300),
-                    cooldown=1.0,
+                    bullet_move_type=StraightMove(pi / 2, 300),
                 ),
             ),
         )
@@ -119,6 +123,8 @@ class Game:
         )
         self.player.focused = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
         self.player.move(direction)
+
+        self.player.shooting = keys[self.context.shot_key]
 
     def update(self) -> None:
         self.spawn_scheduler.check_spawn(self.context.elapsed_time)
