@@ -1,0 +1,104 @@
+from math import pi
+
+import pygame
+
+from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
+from behaviors.shot_types import BasicShot, RadialShot, SpreadShot
+from entities import Enemy
+
+from .game_context import GameContext
+from .spawn_scheduler import SpawnScheduler, v_pattern_positions
+
+
+# eventualmente se moverá a una clase que los cargue desde un .txt o algo pero bueno de momento asi se queda
+def load_enemies(
+    spawn_scheduler: SpawnScheduler,
+    context: GameContext,
+    enemy_sprite: pygame.Surface,
+    bullet_sprite: pygame.Surface,
+    playfield: pygame.Surface,
+) -> None:
+    # Sample single enemy spawn
+    spawn_scheduler.add_spawn(
+        spawn_time=5.0,
+        factory=lambda: Enemy(
+            context,
+            x=playfield.get_width(),
+            y=100.0,
+            sprite=enemy_sprite,
+            hp=10,
+            move_type=SinusoidalMove(pi, 500, 70, 1.5),
+            shot_type=SpreadShot(
+                bullet_sprite=bullet_sprite,
+                speed=220.0,
+                count=5,
+                spread=60.0,
+                base_angle=90.0,
+                cooldown=0.5,
+                degrees=True,
+            ),
+        ),
+    )
+
+    # Sample enemy spawn wave in a V pattern (point_down=True)
+    positions = v_pattern_positions(
+        center_x=50,
+        vertex_y=600.0,
+        count=5,
+        spacing_x=100.0,
+        spacing_y=35.0,
+        point_down=True,
+    )
+    spawn_scheduler.add_wave(
+        spawn_time=15.0,
+        factories=[
+            lambda x=x, y=y: Enemy(
+                context,
+                x=x,
+                y=y,
+                sprite=enemy_sprite,
+                hp=10,
+                move_type=StraightMove(0, 100),
+                shot_type=BasicShot(
+                    bullet_sprite=bullet_sprite,
+                    angle=pi / 2,
+                    speed=100,
+                    cooldown=1.0,
+                    degrees=False,
+                ),
+            )
+            for x, y in positions
+        ],
+    )
+
+    # Sample enemy spawn wave in a ∧ pattern (point_down=False)
+    positions = v_pattern_positions(
+        center_x=playfield.get_width() / 2,
+        vertex_y=200.0,
+        count=5,
+        spacing_x=150.0,
+        spacing_y=100.0,
+        point_down=False,
+    )
+    spawn_scheduler.add_wave(
+        spawn_time=20.0,
+        factories=[
+            lambda x=x, y=y: Enemy(
+                context,
+                x=x,
+                y=y,
+                sprite=enemy_sprite,
+                hp=10,
+                move_type=MoveToTarget((-50, 200), 1000),
+                shot_type=RadialShot(
+                    bullet_sprite=bullet_sprite,
+                    speed=120.0,
+                    count=12,
+                    cooldown=3.0,
+                    offset=0.0,
+                    degrees=True,
+                ),
+            )
+            for x, y in positions
+        ],
+    )
