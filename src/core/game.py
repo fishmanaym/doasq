@@ -3,7 +3,7 @@ from math import pi
 import pygame
 
 from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
-from behaviors.shot_types import BasicShot, NoShot
+from behaviors.shot_types import BasicShot, RadialShot, SpreadShot
 from entities import Enemy, EntityManager, Player
 
 from .assets import AssetManager, SpriteId
@@ -36,12 +36,13 @@ class Game:
             self.player_sprite,
             shot_type=BasicShot(
                 bullet_sprite=self.bullet_sprite,
-                bullet_move_type=StraightMove(-pi / 2, 600),
+                angle=(-pi) / 2,
+                speed=200.0,
+                degrees=False,
             ),
             cooldown=0.5,
         )
         self.entity_manager = EntityManager(player=self.player)
-        self.context.entity_manager = self.entity_manager
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
 
         # Sample single enemy spawn
@@ -53,17 +54,22 @@ class Game:
                 y=100.0,
                 sprite=self.enemy_sprite,
                 hp=10,
-                move_type=SinusoidalMove(pi, 1500, 70, 1.5),
-                shot_type=BasicShot(
+                move_type=SinusoidalMove(pi, 500, 70, 1.5),
+                shot_type=SpreadShot(
                     bullet_sprite=self.bullet_sprite,
-                    bullet_move_type=StraightMove(pi / 2, 300),
+                    speed=220.0,
+                    count=5,
+                    spread=60.0,
+                    base_angle=90.0,
+                    cooldown=0.5,
+                    degrees=True,
                 ),
             ),
         )
 
         # Sample enemy spawn wave in a V pattern (point_down=True)
         positions = v_pattern_positions(
-            center_x=playfield.get_width() / 2,
+            center_x=50,
             vertex_y=600.0,
             count=5,
             spacing_x=100.0,
@@ -80,7 +86,13 @@ class Game:
                     sprite=self.enemy_sprite,
                     hp=10,
                     move_type=StraightMove(0, 100),
-                    shot_type=NoShot(),
+                    shot_type=BasicShot(
+                        bullet_sprite=self.bullet_sprite,
+                        angle=pi / 2,
+                        speed=100,
+                        cooldown=1.0,
+                        degrees=False,
+                    ),
                 )
                 for x, y in positions
             ],
@@ -104,8 +116,15 @@ class Game:
                     y=y,
                     sprite=self.enemy_sprite,
                     hp=10,
-                    move_type=MoveToTarget((15, 15), 1000),
-                    shot_type=NoShot(),
+                    move_type=MoveToTarget((-50, 200), 1000),
+                    shot_type=RadialShot(
+                        bullet_sprite=self.bullet_sprite,
+                        speed=120.0,
+                        count=12,
+                        cooldown=3.0,
+                        offset=0.0,
+                        degrees=True,
+                    ),
                 )
                 for x, y in positions
             ],

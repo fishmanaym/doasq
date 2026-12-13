@@ -29,7 +29,7 @@ class EntityManager:
             self.bullets.extend(self.player.act())
 
         for enemy in self.enemies:
-            enemy.act()
+            self.bullets.extend(enemy.act())
 
         for bullet in self.bullets:
             bullet.update()
