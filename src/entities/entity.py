@@ -20,3 +20,6 @@ class Entity:
         screen_w, screen_h = self.context.screen.get_size()
 
         return -w < self.x < screen_w + w and -h < self.y < screen_h + h
+
+    def get_rect(self) -> pygame.Rect:
+        return self.sprite.get_rect(center=(round(self.x), round(self.y)))

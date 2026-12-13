@@ -30,6 +30,8 @@ class Enemy(Entity):
         self.__move = move_type
         self.__shoot = shot_type
         self._has_entered_screen = False
+        self._hit_flash_timer = 0.0
+        self._hit_flash_duration = 0.25
 
     @property
     def is_alive(self) -> bool:
@@ -39,6 +41,21 @@ class Enemy(Entity):
         else:
             return not self._has_entered_screen
 
+    def take_damage(self, amount: int = 1) -> None:
+        if self.hp <= 0:
+            return
+        self.hp = max(0, self.hp - amount)
+        self._hit_flash_timer = self._hit_flash_duration
+
     def act(self) -> list[Bullet]:
+        if self._hit_flash_timer > 0:
+            self._hit_flash_timer = max(0.0, self._hit_flash_timer - self.context.dt)
+
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-        return self.__shoot(self.x, self.y, self.context.elapsed_time, self.context,)
+        return self.__shoot(self.x, self.y, self.context.elapsed_time, self.context)
+
+    def draw(self) -> None:
+        if self._hit_flash_timer > 0:
+           if int(self._hit_flash_timer / 0.06) % 2 == 1:
+               return
+        super().draw()

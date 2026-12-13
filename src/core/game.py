@@ -39,6 +39,7 @@ class Game:
                 angle=(-pi) / 2,
                 speed=200.0,
                 degrees=False,
+                from_player=True,
             ),
             cooldown=0.5,
         )

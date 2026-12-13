@@ -24,8 +24,47 @@ class EntityManager:
     def add_bullet(self, bullet: Bullet) -> None:
         self.bullets.append(bullet)
 
+    def _check_collisions(self) -> None:
+        # Balas del jugador hacia los enemigos
+        for bullet in self.bullets:
+            if not bullet.is_alive or not bullet.from_player:
+                continue
+
+            bullet_rect = bullet.get_rect()
+            for enemy in self.enemies:
+                if not enemy.is_alive:
+                    continue
+
+                if bullet_rect.colliderect(enemy.get_rect()):
+                    enemy.take_damage(1)
+                    bullet.kill()
+                    break
+
+        # Balas de los enemigos hacia el jugador
+        if self.player is not None and self.player.lives > 0:
+            player_rect = self.player.get_rect()
+            for bullet in self.bullets:
+                if not bullet.is_alive or bullet.from_player:
+                    continue
+
+                if player_rect.colliderect(bullet.get_rect()):
+                    self.player.take_damage(1)
+                    bullet.kill() 
+                    break            
+
+            #Si el jugador se choca con un enemigo
+            for enemy in self.enemies:
+                if not enemy.is_alive:
+                    continue
+
+                if player_rect.colliderect(enemy.get_rect()):
+                    self.player.take_damage(1)
+                    break
+
+
     def update(self) -> None:
         if self.player is not None:
+            self.player.update()
             self.bullets.extend(self.player.act())
 
         for enemy in self.enemies:
@@ -33,6 +72,8 @@ class EntityManager:
 
         for bullet in self.bullets:
             bullet.update()
+
+        self._check_collisions()
 
         self.enemies = [enemy for enemy in self.enemies if enemy.is_alive]
 
