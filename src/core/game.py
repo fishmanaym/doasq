@@ -24,8 +24,8 @@ class Game:
         playfield = self.renderer.playfield
         self.context = GameContext(playfield)
 
-        self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(37, 100))
-        self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(100, 55))
+        self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(27, 75))
+        self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(75, 42))
         self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(30, 30))
 
         self.player = Player(
