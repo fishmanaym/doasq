@@ -6,7 +6,7 @@ from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
 from behaviors.shot_types import BasicShot, NoShot
 from entities import Enemy, EntityManager, Player
 
-from .assets import load_sprite
+from .assets import AssetManager, SpriteId
 from .game_context import GameContext
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions
@@ -22,9 +22,10 @@ class Game:
         playfield = self.renderer.playfield
         self.context = GameContext(playfield)
 
-        self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(37, 100))
-        self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(100, 55))
-        self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(30, 30))
+        asset_manager = AssetManager()
+        self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(37, 100))
+        self.enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(100, 55))
+        self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(30, 30))
 
         self.player = Player(
             self.context,
