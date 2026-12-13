@@ -4,12 +4,11 @@ import pygame
 
 from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
 from behaviors.shot_types import BasicShot, RadialShot, SpreadShot
-from entities.enemy import Enemy
-from entities.player import Player
+from entities import Enemy, EntityManager, Player
 
-from .assets import load_sprite
-from .entity_manager import EntityManager
+from .assets import AssetManager, SpriteId
 from .game_context import GameContext
+from .keybinds import Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions
 
@@ -23,10 +22,12 @@ class Game:
         self.renderer = Renderer(width, height)
         playfield = self.renderer.playfield
         self.context = GameContext(playfield)
+        self.keybinds = Keybinds
 
-        self.player_sprite = load_sprite("src/assets/images/pencil.png", size=(27, 75))
-        self.enemy_sprite = load_sprite("src/assets/images/eraser.png", size=(75, 42))
-        self.bullet_sprite = load_sprite("src/assets/images/shot.png", size=(15, 15))
+        asset_manager = AssetManager()
+        self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
+        self.enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
+        self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
 
         self.player = Player(
             self.context,
@@ -137,13 +138,13 @@ class Game:
     def handle_input(self) -> None:
         keys = pygame.key.get_pressed()
         direction = (
-            keys[self.context.right_key] - keys[self.context.left_key],
-            keys[self.context.down_key] - keys[self.context.up_key],
+            keys[self.keybinds.right_key] - keys[self.keybinds.left_key],
+            keys[self.keybinds.down_key] - keys[self.keybinds.up_key],
         )
-        self.player.focused = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
+        self.player.focused = keys[self.keybinds.focus_key]
         self.player.move(direction)
 
-        self.player.shooting = keys[self.context.shot_key]
+        self.player.shooting = keys[self.keybinds.shot_key]
 
     def update(self) -> None:
         self.spawn_scheduler.check_spawn(self.context.elapsed_time)

@@ -1,11 +1,19 @@
+from __future__ import annotations
+
 from math import sqrt
+from typing import TYPE_CHECKING
 
 import pygame
 
-from behaviors.shot_types import ShotType
 from core.game_context import GameContext
-from entities.bullet import Bullet
-from entities.entity import Entity
+
+from .entity import Entity
+
+if TYPE_CHECKING:
+    from behaviors.shot_types import ShotType
+    
+    from .bullet import Bullet
+
 
 
 class Player(Entity):
@@ -44,7 +52,7 @@ class Player(Entity):
     def act(self) -> list[Bullet]:
         if not self.shooting:
             return []
-        
+
         current_time = self.context.elapsed_time
 
         if current_time - self.last_shot_time < self.cooldown:

@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from .bullet import Bullet
 from .entity import Entity
 
 # for avoiding circular references
@@ -13,6 +12,7 @@ if TYPE_CHECKING:
     from behaviors.shot_types import ShotType
     from core import GameContext
 
+    from .bullet import Bullet
 
 class Enemy(Entity):
     def __init__(

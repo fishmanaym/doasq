@@ -1,6 +1,6 @@
 import pygame
 
-from . import EntityManager
+from entities import EntityManager
 
 
 class Renderer:

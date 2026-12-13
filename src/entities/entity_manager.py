@@ -1,6 +1,6 @@
-from entities.bullet import Bullet
-from entities.enemy import Enemy
-from entities.player import Player
+from .bullet import Bullet
+from .enemy import Enemy
+from .player import Player
 
 
 class EntityManager:

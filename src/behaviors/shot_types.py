@@ -5,6 +5,7 @@ import pygame
 
 from core.game_context import GameContext
 from entities.bullet import Bullet
+
 from .move_types import StraightMove
 
 
