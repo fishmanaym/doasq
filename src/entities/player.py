@@ -39,6 +39,8 @@ class Player(Entity):
         self.cooldown = cooldown
         self.last_shot_time = -cooldown
         self.__shoot = shot_type
+        self.invulnerable_timer = 0.0
+        self.invulnerable_duration = 1.0
 
     def move(self, direction) -> None:
         movement = self.movement_speed * self.context.dt
@@ -73,3 +75,31 @@ class Player(Entity):
         min_y = half_height
         max_y = self.context.screen.get_height() - half_height
         self.y = min(max(min_y, self.y + movement), max_y)
+
+    def get_rect(self) -> pygame.Rect:
+        """Hitbox centrada en la parte amarilla del lápiz."""
+        width, height = self.sprite.get_size()
+        hitbox_width = round(width * 0.65)
+        hitbox_height = round(height * 0.42)
+
+        offset_y = round(height * 0.05)
+        rect = pygame.Rect(0, 0, hitbox_width, hitbox_height)
+        rect.center = (round(self.x), round(self.y) + offset_y)
+        return rect
+
+    def update(self) -> None:
+        if self.invulnerable_timer > 0:
+            self.invulnerable_timer = max(0.0, self.invulnerable_timer - self.context.dt)
+
+    def take_damage(self, amount: int = 1) -> None:
+        if self.invulnerable_timer > 0 or self.lives <= 0:
+            return
+        self.lives = max(0, self.lives - amount)
+        self.invulnerable_timer = self.invulnerable_duration
+
+    def draw(self) -> None:
+        if self.invulnerable_timer > 0:
+            # Parpadea cada ~0.08s
+            if int(self.invulnerable_timer / 0.08) % 2 == 1:
+                return
+        super().draw()

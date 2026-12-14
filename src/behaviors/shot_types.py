@@ -43,11 +43,12 @@ class BasicShot(ShotType):
     """Dispara una bala en línea recta."""
 
     def __init__(self, bullet_sprite: pygame.Surface, angle: float, speed: float, cooldown: float = 1.0,
-                  *, degrees: bool = False) -> None:
+                  *, degrees: bool = False, from_player: bool = False) -> None:
         super().__init__(cooldown)
         self.bullet_sprite = bullet_sprite
         self.angle_rad = radians(angle) if degrees else angle
         self.speed = speed
+        self.from_player = from_player
 
     def __call__(self, x: float, y: float, current_time: float, context: GameContext) -> list[Bullet]:
         if not self.can_shoot(current_time):
@@ -57,20 +58,21 @@ class BasicShot(ShotType):
 
         move = StraightMove(self.angle_rad, self.speed)
 
-        return [Bullet(context, x, y, self.bullet_sprite, move)]
+        return [Bullet(context, x, y, self.bullet_sprite, move, from_player=self.from_player)]
 
 
 class SpreadShot(ShotType):
     """Dispara varias balas formando un abanico."""
 
     def __init__(self, bullet_sprite: pygame.Surface, speed: float, count: int = 5, spread: float = 60.0,
-                 base_angle: float = 90.0, cooldown: float = 1.2, *, degrees: bool = True) -> None:
+                 base_angle: float = 90.0, cooldown: float = 1.2, *, degrees: bool = True, from_player: bool = False) -> None:
         super().__init__(cooldown)
         self.bullet_sprite = bullet_sprite
         self.speed = speed
         self.count = max(1, count)
         self.spread_rad = radians(spread) if degrees else spread
         self.base_rad = radians(base_angle) if degrees else base_angle
+        self.from_player = from_player
 
     def __call__(self, x: float, y: float, current_time: float, context: GameContext) -> list[Bullet]:
 
@@ -90,7 +92,7 @@ class SpreadShot(ShotType):
         bullets = []
         for angle in angles:
             move = StraightMove(angle, self.speed)
-            bullets.append(Bullet(context, x, y, self.bullet_sprite, move))
+            bullets.append(Bullet(context, x, y, self.bullet_sprite, move, from_player=self.from_player))
 
         return bullets
 
@@ -99,12 +101,13 @@ class RadialShot(ShotType):
     """Dispara balas distribuidas uniformemente en 360 grados."""
 
     def __init__(self, bullet_sprite: pygame.Surface, speed: float, count: int = 8, cooldown: float = 2.0,
-                 *, offset: float = 0.0, degrees: bool = True) -> None:
+                 *, offset: float = 0.0, degrees: bool = True, from_player: bool = False) -> None:
         super().__init__(cooldown)
         self.bullet_sprite = bullet_sprite
         self.speed = speed
         self.count = max(1, count)
         self.offset_rad = radians(offset) if degrees else offset
+        self.from_player = from_player
 
     def __call__(self, x: float, y: float, current_time: float, context: GameContext) -> list[Bullet]:
 
@@ -117,6 +120,6 @@ class RadialShot(ShotType):
         for i in range(self.count):
             angle = self.offset_rad + (2 * pi * i / self.count)
             move = StraightMove(angle, self.speed)
-            bullets.append(Bullet(context, x, y, self.bullet_sprite, move))
+            bullets.append(Bullet(context, x, y, self.bullet_sprite, move, from_player=self.from_player))
 
         return bullets
