@@ -7,13 +7,11 @@ import pygame
 
 from core.game_context import GameContext
 
+from .bullet import Bullet
 from .entity import Entity
 
 if TYPE_CHECKING:
     from behaviors.shot_types import ShotType
-    
-    from .bullet import Bullet
-
 
 
 class Player(Entity):
@@ -62,7 +60,10 @@ class Player(Entity):
 
         self.last_shot_time = current_time
 
-        return self.__shoot(self.x, self.y - self.sprite.get_height() / 2, self.context.elapsed_time, self.context)
+        top_y = self.y - self.sprite.get_height() / 2
+        bullet_specs = self.__shoot(self.x, top_y, self.context.elapsed_time)
+        bullets = [Bullet(self.context, *spec) for spec in bullet_specs]
+        return bullets
 
     def __move_horizontal(self, movement: float) -> None:
         half_width = self.sprite.get_width() / 2
@@ -98,8 +99,5 @@ class Player(Entity):
         self.invulnerable_timer = self.invulnerable_duration
 
     def draw(self) -> None:
-        if self.invulnerable_timer > 0:
-            # Parpadea cada ~0.08s
-            if int(self.invulnerable_timer / 0.08) % 2 == 1:
-                return
-        super().draw()
+        if self.invulnerable_timer <= 0 or int(self.invulnerable_timer / 0.08) % 2 == 0:
+            super().draw()
