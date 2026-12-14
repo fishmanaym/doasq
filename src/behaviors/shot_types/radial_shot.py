@@ -27,13 +27,7 @@ class RadialShot(ShotType):
         self.offset_rad = radians(offset) if degrees else offset
         self.from_player = from_player
 
-    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
-
-        if not self.can_shoot(current_time):
-            return []
-
-        self.last_shot_time = current_time
-
+    def _shoot(self, x: float, y: float) -> list[BulletSpec]:
         bullets = []
         for i in range(self.count):
             angle = self.offset_rad + (2 * pi * i / self.count)

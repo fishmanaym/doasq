@@ -29,13 +29,7 @@ class SpreadShot(ShotType):
         self.base_rad = radians(base_angle) if degrees else base_angle
         self.from_player = from_player
 
-    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
-
-        if not self.can_shoot(current_time):
-            return []
-
-        self.last_shot_time = current_time
-
+    def _shoot(self, x: float, y: float) -> list[BulletSpec]:
         if self.count == 1:
             angles = [self.base_rad]
         else:

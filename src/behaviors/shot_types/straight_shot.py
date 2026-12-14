@@ -25,12 +25,7 @@ class StraightShot(ShotType):
         self.speed = speed
         self.from_player = from_player
 
-    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
-        if not self.can_shoot(current_time):
-            return []
-
-        self.last_shot_time = current_time
-
+    def _shoot(self, x: float, y: float) -> list[BulletSpec]:
         move = StraightMove(self.angle_rad, self.speed)
 
         return [
