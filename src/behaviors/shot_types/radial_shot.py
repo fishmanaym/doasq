@@ -2,11 +2,8 @@ from math import pi, radians
 
 import pygame
 
-from core.game_context import GameContext
-from entities.bullet import Bullet
-
 from ..move_types import StraightMove
-from .shot_type import ShotType
+from .shot_type import BulletSpec, ShotType
 
 
 class RadialShot(ShotType):
@@ -30,9 +27,7 @@ class RadialShot(ShotType):
         self.offset_rad = radians(offset) if degrees else offset
         self.from_player = from_player
 
-    def __call__(
-        self, x: float, y: float, current_time: float, context: GameContext
-    ) -> list[Bullet]:
+    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
 
         if not self.can_shoot(current_time):
             return []
@@ -44,8 +39,7 @@ class RadialShot(ShotType):
             angle = self.offset_rad + (2 * pi * i / self.count)
             move = StraightMove(angle, self.speed)
             bullets.append(
-                Bullet(
-                    context,
+                BulletSpec(
                     x,
                     y,
                     self.bullet_sprite,

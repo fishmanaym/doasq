@@ -2,11 +2,8 @@ from math import radians
 
 import pygame
 
-from core.game_context import GameContext
-from entities.bullet import Bullet
-
 from ..move_types import StraightMove
-from .shot_type import ShotType
+from .shot_type import BulletSpec, ShotType
 
 
 class StraightShot(ShotType):
@@ -28,9 +25,7 @@ class StraightShot(ShotType):
         self.speed = speed
         self.from_player = from_player
 
-    def __call__(
-        self, x: float, y: float, current_time: float, context: GameContext
-    ) -> list[Bullet]:
+    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
         if not self.can_shoot(current_time):
             return []
 
@@ -39,7 +34,7 @@ class StraightShot(ShotType):
         move = StraightMove(self.angle_rad, self.speed)
 
         return [
-            Bullet(
-                context, x, y, self.bullet_sprite, move, from_player=self.from_player
+            BulletSpec(
+                x, y, self.bullet_sprite, move, from_player=self.from_player
             )
         ]

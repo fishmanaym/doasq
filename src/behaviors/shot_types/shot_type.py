@@ -1,7 +1,17 @@
 from abc import ABC, abstractmethod
+from typing import NamedTuple
 
-from core.game_context import GameContext
-from entities.bullet import Bullet
+import pygame
+
+from ..move_types import MoveType
+
+
+class BulletSpec(NamedTuple):
+    x: float
+    y: float
+    sprite: pygame.Surface
+    move_type: MoveType
+    from_player: bool = False
 
 
 class ShotType(ABC):
@@ -18,9 +28,7 @@ class ShotType(ABC):
         return current_time - self.last_shot_time >= self.cooldown
 
     @abstractmethod
-    def __call__(
-        self, x: float, y: float, current_time: float, context: GameContext
-    ) -> list[Bullet]:
+    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
         pass
 
 
@@ -31,7 +39,5 @@ class NoShot(ShotType):
     def can_shoot(self, current_time: float) -> bool:
         return False
 
-    def __call__(
-        self, x: float, y: float, current_time: float, context: GameContext
-    ) -> list[Bullet]:
+    def __call__(self, x: float, y: float, current_time: float) -> list[BulletSpec]:
         return []

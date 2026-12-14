@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pygame
 
+from .bullet import Bullet
 from .entity import Entity
 
 # for avoiding circular references
@@ -12,7 +13,6 @@ if TYPE_CHECKING:
     from behaviors.shot_types import ShotType
     from core import GameContext
 
-    from .bullet import Bullet
 
 class Enemy(Entity):
     def __init__(
@@ -52,7 +52,9 @@ class Enemy(Entity):
             self._hit_flash_timer = max(0.0, self._hit_flash_timer - self.context.dt)
 
         self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-        return self.__shoot(self.x, self.y, self.context.elapsed_time, self.context)
+        bullet_specs = self.__shoot(self.x, self.y, self.context.elapsed_time)
+        bullets = [Bullet(self.context, *spec) for spec in bullet_specs]
+        return bullets
 
     def draw(self) -> None:
         if self._hit_flash_timer > 0 and int(self._hit_flash_timer / 0.06) % 2 == 1:
