@@ -2,8 +2,8 @@ from math import pi
 
 import pygame
 
-from behaviors.move_types import MoveToTarget, SinusoidalMove, StraightMove
-from behaviors.shot_types import BasicShot, RadialShot, SpreadShot
+from behaviors.move_types import SinusoidalMove, StraightMove, StraightMoveToTarget
+from behaviors.shot_types import RadialShot, SpreadShot, StraightShot
 from entities import Enemy
 
 from .game_context import GameContext
@@ -59,7 +59,7 @@ def load_enemies(
                 sprite=enemy_sprite,
                 hp=10,
                 move_type=StraightMove(0, 100),
-                shot_type=BasicShot(
+                shot_type=StraightShot(
                     bullet_sprite=bullet_sprite,
                     angle=pi / 2,
                     speed=100,
@@ -89,7 +89,7 @@ def load_enemies(
                 y=y,
                 sprite=enemy_sprite,
                 hp=10,
-                move_type=MoveToTarget((-50, 200), 1000),
+                move_type=StraightMoveToTarget((-50, 200), 1000),
                 shot_type=RadialShot(
                     bullet_sprite=bullet_sprite,
                     speed=120.0,

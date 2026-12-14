@@ -55,7 +55,6 @@ class Enemy(Entity):
         return self.__shoot(self.x, self.y, self.context.elapsed_time, self.context)
 
     def draw(self) -> None:
-        if self._hit_flash_timer > 0:
-           if int(self._hit_flash_timer / 0.06) % 2 == 1:
-               return
+        if self._hit_flash_timer > 0 and int(self._hit_flash_timer / 0.06) % 2 == 1:
+            return
         super().draw()

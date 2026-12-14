@@ -2,7 +2,7 @@ from math import pi
 
 import pygame
 
-from behaviors.shot_types import BasicShot
+from behaviors.shot_types import StraightShot
 from entities import EntityManager, Player
 
 from .assets import AssetManager, SpriteId
@@ -34,7 +34,7 @@ class Game:
             playfield.get_width() / 2,
             playfield.get_height() / 2,
             self.player_sprite,
-            shot_type=BasicShot(
+            shot_type=StraightShot(
                 bullet_sprite=self.bullet_sprite,
                 angle=(-pi) / 2,
                 speed=200.0,
