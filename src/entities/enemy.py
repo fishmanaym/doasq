@@ -27,8 +27,8 @@ class Enemy(Entity):
     ) -> None:
         super().__init__(context, x, y, sprite)
         self.hp = hp
-        self.__move = move_type
-        self.__shoot = shot_type
+        self._move = move_type
+        self._shoot = shot_type
         self._has_entered_screen = False
         self._hit_flash_timer = 0.0
         self._hit_flash_duration = 0.25
@@ -51,8 +51,8 @@ class Enemy(Entity):
         if self._hit_flash_timer > 0:
             self._hit_flash_timer = max(0.0, self._hit_flash_timer - self.context.dt)
 
-        self.x, self.y = self.__move((self.x, self.y), self.context.dt)
-        bullet_specs = self.__shoot(self.x, self.y, self.context.elapsed_time)
+        self.x, self.y = self._move((self.x, self.y), self.context.dt)
+        bullet_specs = self._shoot(self.x, self.y, self.context.elapsed_time)
         bullets = [Bullet(self.context, *spec) for spec in bullet_specs]
         return bullets
 

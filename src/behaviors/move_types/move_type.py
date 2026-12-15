@@ -39,3 +39,18 @@ class MoveSequence(MoveType):
                 self._index = 0
 
         return new_pos
+
+
+class CombinedMove(MoveType):
+    """Combina varios movimientos sumando sus desplazamientos en cada frame."""
+
+    def __init__(self, *moves: MoveType) -> None:
+        self.moves = moves
+
+    def __call__(self, current_pos: tuple[float, float], dt: float) -> tuple[float, float]:
+        x, y = current_pos
+        for move in self.moves:
+            nx, ny = move(current_pos, dt)
+            x += nx - current_pos[0]
+            y += ny - current_pos[1]
+        return x, y

@@ -2,9 +2,15 @@ from math import pi
 
 import pygame
 
-from behaviors.move_types import SinusoidalMove, StraightMove, StraightMoveToTarget
+from behaviors.move_types import (
+    CombinedMove,
+    SinusoidalMove,
+    StraightMove,
+    StraightMoveToTarget,
+)
 from behaviors.shot_types import RadialShot, SpreadShot, StraightShot
 from entities import Enemy
+from entities.boss import Boss, BossPhase
 
 from .game_context import GameContext
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions
@@ -17,6 +23,7 @@ def load_enemies(
     enemy_sprite: pygame.Surface,
     bullet_sprite: pygame.Surface,
     playfield: pygame.Surface,
+    boss_sprites: list[pygame.Surface],
 ) -> None:
     # Sample single enemy spawn
     spawn_scheduler.add_spawn(
@@ -50,7 +57,7 @@ def load_enemies(
         point_down=True,
     )
     spawn_scheduler.add_wave(
-        spawn_time=15.0,
+        spawn_time=7.0,
         factories=[
             lambda x=x, y=y: Enemy(
                 context,
@@ -81,7 +88,7 @@ def load_enemies(
         point_down=False,
     )
     spawn_scheduler.add_wave(
-        spawn_time=20.0,
+        spawn_time=10.0,
         factories=[
             lambda x=x, y=y: Enemy(
                 context,
@@ -101,4 +108,34 @@ def load_enemies(
             )
             for x, y in positions
         ],
+    )
+
+    # Sample boss spawn
+    boss_phases = [
+        BossPhase(
+            sprite=sprite,
+            hp=i + 1,
+            shot_type=RadialShot(
+                bullet_sprite=bullet_sprite,
+                speed=140.0 + i * 15.0,
+                count=8 + i * 2,
+                cooldown=2.0,
+                offset=0.0,
+                degrees=True,
+            ),
+        )
+        for i, sprite in enumerate(boss_sprites)
+    ]
+    spawn_scheduler.add_spawn(
+        spawn_time=5.0,
+        factory=lambda: Boss(
+            context,
+            playfield.get_width() / 2,
+            120.0,
+            CombinedMove(
+                SinusoidalMove(90.0, 0.0, 180.0, 0.1, degrees=True),
+                SinusoidalMove(0.0, 0.0, 40.0, 0.2),
+            ),
+            *boss_phases,
+        ),
     )

@@ -1,3 +1,4 @@
+import re
 from enum import StrEnum
 from pathlib import Path
 
@@ -10,6 +11,10 @@ class SpriteId(StrEnum):
     BULLET = "shot.png"
 
 
+class PhasedSpriteId(StrEnum):
+    SUDOKU = "sudoku"
+
+
 class AssetManager:
     BASE_DIR = Path(__file__).resolve().parent.parent
     ASSETS_DIR = BASE_DIR / "assets"
@@ -20,6 +25,21 @@ class AssetManager:
             sprite_id: self._load_sprite(self.IMAGES_DIR / sprite_id)
             for sprite_id in SpriteId
         }
+        self._phased_sprites = {
+            sprite_id: [
+                self._load_sprite(path)
+                for path in sorted(
+                    (self.IMAGES_DIR / sprite_id).glob("*.png"),
+                    key=self._natural_sort_key,
+                )
+            ]
+            for sprite_id in PhasedSpriteId
+        }
+
+    @staticmethod
+    def _natural_sort_key(path: Path) -> tuple[int, str]:
+        match = re.search(r"\d+", path.stem)
+        return (int(match.group()) if match else 0, path.stem)
 
     def _load_sprite(self, path: str | Path, alpha: bool = True) -> pygame.Surface:
         surface = pygame.image.load(path)
@@ -32,3 +52,11 @@ class AssetManager:
         if size is not None:
             sprite = pygame.transform.smoothscale(sprite, size)
         return sprite
+
+    def get_sprites(
+        self, id: PhasedSpriteId, size: tuple[int, int] | None = None
+    ) -> list[pygame.Surface]:
+        sprites = self._phased_sprites[id]
+        if size is not None:
+            sprites = [pygame.transform.smoothscale(sprite, size) for sprite in sprites]
+        return sprites

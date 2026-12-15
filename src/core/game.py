@@ -5,7 +5,7 @@ import pygame
 from behaviors.shot_types import StraightShot
 from entities import EntityManager, Player
 
-from .assets import AssetManager, SpriteId
+from .assets import AssetManager, PhasedSpriteId, SpriteId
 from .enemy_loader import load_enemies
 from .game_context import GameContext
 from .keybinds import Keybinds
@@ -28,6 +28,7 @@ class Game:
         self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
         self.enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
         self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+        self.boss_sprites = asset_manager.get_sprites(PhasedSpriteId.SUDOKU, size=(174, 174))
 
         self.player = Player(
             self.context,
@@ -51,7 +52,8 @@ class Game:
             self.context,
             self.enemy_sprite,
             self.bullet_sprite,
-            playfield
+            playfield,
+            self.boss_sprites,
         )
 
     def handle_events(self) -> None:
