@@ -45,6 +45,13 @@ class Game:
             cooldown=0.5,
         )
         self.entity_manager = EntityManager(player=self.player)
+
+        # Hay que reorganizar cosas porque el player necesita el playfield que
+        # genera el renderer y el renderer necesita al player.
+        # De momento se queda asi pero me parece una mierda
+        self.renderer.player = self.player
+        self.renderer.life_sprite = asset_manager.get_sprite(SpriteId.LIFE, size=(64, 64))
+
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
 
         load_enemies(
