@@ -29,6 +29,10 @@ class Boss(Enemy):
         self._phases = phases
         self._current_phase = 0
 
+    @property
+    def is_completed(self) -> bool:
+        return (self._current_phase >= len(self._phases) - 1) and self.hp <= 0
+
     def take_damage(self, amount: int = 1) -> None:
         super().take_damage(amount)
         if self.hp <= 0 and self._current_phase + 1 < len(self._phases):

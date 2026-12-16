@@ -1,3 +1,4 @@
+from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
 from .player import Player
@@ -10,12 +11,18 @@ class EntityManager:
         self.player = player
         self.enemies: list[Enemy] = []
         self.bullets: list[Bullet] = []
+        self.boss: Boss | None = None
 
     def add_enemy(self, enemy: Enemy) -> None:
         self.enemies.append(enemy)
+        if isinstance(enemy, Boss):
+            self.boss = enemy
 
     def add_enemies(self, enemies: list[Enemy]) -> None:
         self.enemies.extend(enemies)
+        for enemy in enemies:
+            if isinstance(enemy, Boss):
+                self.boss = enemy
 
     def remove_enemy(self, enemy: Enemy) -> None:
         if enemy in self.enemies:
@@ -52,7 +59,7 @@ class EntityManager:
                     bullet.kill() 
                     break            
 
-            #Si el jugador se choca con un enemigo
+            # Si el jugador se choca con un enemigo
             for enemy in self.enemies:
                 if not enemy.is_alive:
                     continue
@@ -92,3 +99,4 @@ class EntityManager:
     def clear(self) -> None:
         self.enemies.clear()
         self.bullets.clear()
+        self.boss = None

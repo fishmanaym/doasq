@@ -14,7 +14,7 @@ from .keybinds import Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler
 
-GameState = Literal["menu", "playing"]
+GameState = Literal["menu", "playing", "victory", "defeat"]
 
 
 class Game:
@@ -25,21 +25,24 @@ class Game:
         self.running = True
         self.state: GameState = "menu"
         self.renderer = Renderer(width, height)
-        playfield = self.renderer.playfield
-        self.context = GameContext(playfield)
+        self._playfield = self.renderer.playfield
+        self.context = GameContext(self._playfield)
         self.keybinds = Keybinds()
 
-        asset_manager = AssetManager()
-        self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
-        self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
-        self.renderer.life_sprite = asset_manager.get_sprite(SpriteId.LIFE, size=(64, 64))
+        self._asset_manager = AssetManager()
+        self.player_sprite = self._asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
+        self.bullet_sprite = self._asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+        self.renderer.life_sprite = self._asset_manager.get_sprite(SpriteId.LIFE, size=(64, 64))
 
-        self.audio_manager = AudioManager(asset_manager)
+        self.audio_manager = AudioManager(self._asset_manager)
+        self._setup_run()
 
+    def _setup_run(self) -> None:
+        """Crea nuevas instancias de jugador, entidades y spawns para una partida limpia."""
         self.player = Player(
             self.context,
-            playfield.get_width() / 2,
-            playfield.get_height() / 2,
+            self._playfield.get_width() / 2,
+            self._playfield.get_height() / 2,
             self.player_sprite,
             shot_type=StraightShot(
                 bullet_sprite=self.bullet_sprite,
@@ -56,14 +59,22 @@ class Game:
         load_enemies(
             self.spawn_scheduler,
             self.context,
-            playfield,
-            asset_manager,
+            self._playfield,
+            self._asset_manager,
         )
 
 
     def start_game(self) -> None:
+        self._setup_run()
         self.context.start_run()
         self.state = "playing"
+
+    def reset_to_menu(self) -> None:
+        """Resetea por completo la partida y vuelve al menú inicial."""
+        self.entity_manager.clear()
+        self._setup_run()
+        self.context.start_run()
+        self.state = "menu"
 
     def _is_start_menu_event(self, event: pygame.event.Event) -> bool:
         clicked_start_button = (
@@ -77,12 +88,26 @@ class Game:
         )
         return clicked_start_button or pressed_start_key
 
+    def _is_return_menu_event(self, event: pygame.event.Event) -> bool:
+        clicked_return_button = (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+            and self.renderer.return_button_rect.collidepoint(event.pos)
+        )
+        pressed_return_key = (
+            event.type == pygame.KEYDOWN
+            and event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE)
+        )
+        return clicked_return_button or pressed_return_key
+
     def handle_events(self) -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
             elif self.state == "menu" and self._is_start_menu_event(event):
                 self.start_game()
+            elif self.state in ("victory", "defeat") and self._is_return_menu_event(event):
+                self.reset_to_menu()
 
     def handle_input(self) -> None:
         keys = pygame.key.get_pressed()
@@ -95,14 +120,24 @@ class Game:
 
         self.player.shooting = keys[self.keybinds.shot_key]
 
+    def _check_end_conditions(self) -> None:
+        if self.player.lives <= 0:
+            self.state = "defeat"
+        elif self.entity_manager.boss is not None and self.entity_manager.boss.is_completed:
+            self.state = "victory"
+
     def update(self) -> None:
         self.context.advance_game_time()
         self.spawn_scheduler.check_spawn(self.context.elapsed_time)
         self.entity_manager.update()
+        self._check_end_conditions()
 
     def draw(self) -> None:
+        mouse_pos = pygame.mouse.get_pos()
         if self.state == "menu":
-            self.renderer.render_menu(pygame.mouse.get_pos())
+            self.renderer.render_menu(mouse_pos)
+        elif self.state in ("victory", "defeat"):
+            self.renderer.render_end_screen(victory=(self.state == "victory"), mouse_pos=mouse_pos)
         else:
             self.renderer.render(self.entity_manager, lives=self.player.lives)
 
