@@ -12,19 +12,22 @@ from behaviors.shot_types import RadialShot, SpreadShot, StraightShot
 from entities import Enemy
 from entities.boss import Boss, BossPhase
 
+from .assets import AssetManager, PhasedSpriteId, SpriteId
 from .game_context import GameContext
 from .spawn_scheduler import SpawnScheduler, v_pattern_positions
 
 
-# eventualmente se moverá a una clase que los cargue desde un .txt o algo pero bueno de momento asi se queda
 def load_enemies(
     spawn_scheduler: SpawnScheduler,
     context: GameContext,
-    enemy_sprite: pygame.Surface,
-    bullet_sprite: pygame.Surface,
     playfield: pygame.Surface,
-    boss_sprites: list[pygame.Surface],
+    asset_manager: AssetManager,
 ) -> None:
+    # load sprites
+    enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
+    bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+    boss_sprites = asset_manager.get_sprites(PhasedSpriteId.SUDOKU, size=(174, 174))
+
     # Sample single enemy spawn
     spawn_scheduler.add_spawn(
         spawn_time=5.0,
