@@ -14,7 +14,7 @@ from .keybinds import Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler
 
-GameState = Literal["menu", "playing", "victory", "defeat"]
+GameState = Literal["menu", "playing", "paused", "victory", "defeat"]
 
 
 class Game:
@@ -100,10 +100,28 @@ class Game:
         )
         return clicked_return_button or pressed_return_key
 
+    def _is_resume_pause_event(self, event: pygame.event.Event) -> bool:
+        if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
+            return False
+        local_pos = (event.pos[0] - self.renderer.playfield_rect.x, event.pos[1] - self.renderer.playfield_rect.y)
+        return self.renderer.resume_button_rect.collidepoint(local_pos)
+
+    def _toggle_pause(self) -> None:
+        if self.state == "playing":
+            self.state = "paused"
+        elif self.state == "paused":
+            self.context.clock.tick(60)
+            self.state = "playing"
+
     def handle_events(self) -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                if self.state in ("playing", "paused"):
+                    self._toggle_pause()
+            elif self.state == "paused" and self._is_resume_pause_event(event):
+                self._toggle_pause()
             elif self.state == "menu" and self._is_start_menu_event(event):
                 self.start_game()
             elif self.state in ("victory", "defeat") and self._is_return_menu_event(event):
@@ -139,7 +157,12 @@ class Game:
         elif self.state in ("victory", "defeat"):
             self.renderer.render_end_screen(victory=(self.state == "victory"), mouse_pos=mouse_pos)
         else:
-            self.renderer.render(self.entity_manager, lives=self.player.lives)
+            self.renderer.render(
+                self.entity_manager,
+                lives=self.player.lives,
+                paused=(self.state == "paused"),
+                mouse_pos=mouse_pos,
+            )
 
     def run(self) -> None:
         self.audio_manager.start_music()

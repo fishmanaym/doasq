@@ -31,6 +31,7 @@ class Renderer:
             playfield_height,
         )
         self.title_font = pygame.font.Font(None, 72)
+        self.pause_font = pygame.font.Font(None, 54)
         self.button_font = pygame.font.Font(None, 44)
         self.hud_font = pygame.font.Font(None, 42)
         self.background = pygame.Surface((width, height))
@@ -50,6 +51,14 @@ class Renderer:
             (height - ret_h) // 2 + 60,
             ret_w,
             ret_h,
+        )
+
+        res_w, res_h = 260, 66
+        self.resume_button_rect = pygame.Rect(
+            (playfield_width - res_w) // 2,
+            (playfield_height - res_h) // 2 + 55,
+            res_w,
+            res_h,
         )
 
         self._draw_static_frame()
@@ -73,6 +82,26 @@ class Renderer:
         spacing = self.life_sprite.get_width() + 8
         for i in range(lives):
             self.screen.blit(self.life_sprite, (x + i * spacing, y))
+
+    def _draw_playfield_pause_overlay(self, local_mouse_pos: tuple[int, int]) -> None:
+        overlay = pygame.Surface(self.playfield.get_size(), pygame.SRCALPHA)
+        overlay.fill((12, 10, 24, 175))
+        self.playfield.blit(overlay, (0, 0))
+
+        text_surf = self.pause_font.render("Partida en pausa", True, (245, 240, 255))
+        text_rect = text_surf.get_rect(center=(self.playfield.get_width() // 2, self.playfield.get_height() // 2 - 20))
+        self.playfield.blit(text_surf, text_rect)
+
+        hovered = self.resume_button_rect.collidepoint(local_mouse_pos)
+        btn_color = (110, 75, 210) if hovered else (75, 50, 150)
+        border_color = (220, 205, 255) if hovered else (155, 135, 220)
+
+        pygame.draw.rect(self.playfield, btn_color, self.resume_button_rect, border_radius=10)
+        pygame.draw.rect(self.playfield, border_color, self.resume_button_rect, width=2, border_radius=10)
+
+        label_surf = self.button_font.render("Reanudar", True, (255, 255, 255))
+        label_rect = label_surf.get_rect(center=self.resume_button_rect.center)
+        self.playfield.blit(label_surf, label_rect)
 
     def render_menu(self, mouse_pos: tuple[int, int]) -> None:
         self.screen.fill((16, 16, 28))
@@ -121,10 +150,15 @@ class Renderer:
 
         pygame.display.flip()
 
-    def render(self, entity_manager: EntityManager, lives: int) -> None:
+    def render(self, entity_manager: EntityManager, lives: int, *, paused: bool = False, mouse_pos: tuple[int, int] = (0, 0)) -> None:
         self.screen.blit(self.background, (0, 0))
         self._draw_hp_bar(lives)
         self.playfield.fill("purple")
         entity_manager.draw()
+
+        if paused:
+            local_mouse = (mouse_pos[0] - self.playfield_rect.x, mouse_pos[1] - self.playfield_rect.y)
+            self._draw_playfield_pause_overlay(local_mouse)
+
         self.screen.blit(self.playfield, self.playfield_rect.topleft)
         pygame.display.flip()
