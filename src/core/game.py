@@ -6,6 +6,7 @@ from behaviors.shot_types import StraightShot
 from entities import EntityManager, Player
 
 from .assets import AssetManager, SpriteId
+from .audio_manager import AudioManager
 from .enemy_loader import load_enemies
 from .game_context import GameContext
 from .keybinds import Keybinds
@@ -27,6 +28,8 @@ class Game:
         asset_manager = AssetManager()
         self.player_sprite = asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
         self.bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+
+        self.audio_manager = AudioManager(asset_manager)
 
         self.player = Player(
             self.context,
@@ -83,6 +86,7 @@ class Game:
         self.renderer.render(self.entity_manager)
 
     def run(self) -> None:
+        self.audio_manager.start_music()
         while self.running:
             self.handle_events()
             self.handle_input()

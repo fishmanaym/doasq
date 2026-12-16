@@ -16,10 +16,15 @@ class PhasedSpriteId(StrEnum):
     SUDOKU = "sudoku"
 
 
+class AudioId(StrEnum):
+    MUSIC = "bgm.mp3"
+
+
 class AssetManager:
     BASE_DIR = Path(__file__).resolve().parent.parent
     ASSETS_DIR = BASE_DIR / "assets"
     IMAGES_DIR = ASSETS_DIR / "images"
+    AUDIOS_DIR = ASSETS_DIR / "audios"
 
     def __init__(self) -> None:
         self._sprites = {
@@ -61,3 +66,6 @@ class AssetManager:
         if size is not None:
             sprites = [pygame.transform.smoothscale(sprite, size) for sprite in sprites]
         return sprites
+
+    def get_audio_path(self, id: AudioId) -> Path:
+        return self.AUDIOS_DIR / id
