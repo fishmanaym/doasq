@@ -8,9 +8,20 @@ class GameContext:
     ) -> None:
         self.screen = screen
         self.clock = pygame.time.Clock()
-        self.dt = 0.1
+        self.dt = 0.0
         self.elapsed_time = 0.0
 
-    def update_dt(self) -> None:
-        self.dt = self.clock.tick(60) / 1000
+    def start_run(self) -> None:
+        """Resetea los contadores al iniciar una partida."""
+        self.dt = 0.0
+        self.elapsed_time = 0.0
+        self.clock.tick(60)
+
+    def tick(self) -> float:
+        """Avanza el reloj a 60 FPS y devuelve dt en segundos."""
+        self.dt = min(self.clock.tick(60) / 1000.0, 0.05)
+        return self.dt
+
+    def advance_game_time(self) -> None:
+        """Solo se llama cuando la partida está activa."""
         self.elapsed_time += self.dt
