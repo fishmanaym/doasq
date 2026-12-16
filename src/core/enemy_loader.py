@@ -23,6 +23,8 @@ def load_enemies(
     playfield: pygame.Surface,
     asset_manager: AssetManager,
 ) -> None:
+    w = playfield.get_width()
+    h = playfield.get_height()
     # load sprites
     enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
     bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
@@ -33,8 +35,8 @@ def load_enemies(
         spawn_time=5.0,
         factory=lambda: Enemy(
             context,
-            x=playfield.get_width(),
-            y=100.0,
+            x=w,
+            y=h * 0.15,
             sprite=enemy_sprite,
             hp=10,
             move_type=SinusoidalMove(pi, 500, 70, 1.5),
@@ -52,11 +54,11 @@ def load_enemies(
 
     # Sample enemy spawn wave in a V pattern (point_down=True)
     positions = v_pattern_positions(
-        center_x=50,
-        vertex_y=600.0,
+        center_x=w * 0.25,
+        vertex_y=h * 0.72,
         count=5,
-        spacing_x=100.0,
-        spacing_y=35.0,
+        spacing_x=w * 0.12,
+        spacing_y=h * 0.05,
         point_down=True,
     )
     spawn_scheduler.add_wave(
@@ -83,11 +85,11 @@ def load_enemies(
 
     # Sample enemy spawn wave in a ∧ pattern (point_down=False)
     positions = v_pattern_positions(
-        center_x=playfield.get_width() / 2,
-        vertex_y=200.0,
+        center_x=w * 0.5,
+        vertex_y=h * 0.28,
         count=5,
-        spacing_x=150.0,
-        spacing_y=100.0,
+        spacing_x=w * 0.14,
+        spacing_y=h * 0.12,
         point_down=False,
     )
     spawn_scheduler.add_wave(
@@ -133,8 +135,8 @@ def load_enemies(
         spawn_time=5.0,
         factory=lambda: Boss(
             context,
-            playfield.get_width() / 2,
-            120.0,
+            w * 0.5,
+            h * 0.18,
             CombinedMove(
                 SinusoidalMove(90.0, 0.0, 180.0, 0.1, degrees=True),
                 SinusoidalMove(0.0, 0.0, 40.0, 0.2),

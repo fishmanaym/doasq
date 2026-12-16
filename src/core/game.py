@@ -10,11 +10,12 @@ from .assets import AssetManager, SpriteId
 from .audio_manager import AudioManager
 from .enemy_loader import load_enemies
 from .game_context import GameContext
-from .keybinds import Keybinds
+from .keybinds import BINDABLE_ACTIONS, Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler
 
-GameState = Literal["menu", "playing", "paused", "victory", "defeat"]
+GameState = Literal["menu", "playing", "paused", "victory", "defeat", "settings"]
+VOLUME_STEP = 0.1
 
 
 class Game:
@@ -28,6 +29,7 @@ class Game:
         self._playfield = self.renderer.playfield
         self.context = GameContext(self._playfield)
         self.keybinds = Keybinds()
+        self.rebinding_action: str | None = None
 
         self._asset_manager = AssetManager()
         self.player_sprite = self._asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
@@ -39,6 +41,7 @@ class Game:
 
     def _setup_run(self) -> None:
         """Crea nuevas instancias de jugador, entidades y spawns para una partida limpia."""
+        self._playfield = self.renderer.playfield
         self.player = Player(
             self.context,
             self._playfield.get_width() / 2,
@@ -53,7 +56,7 @@ class Game:
             ),
             cooldown=0.5,
         )
-        self.entity_manager = EntityManager(player=self.player)
+        self.entity_manager = EntityManager(player=self.player, audio_manager=self.audio_manager,)
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
 
         load_enemies(
@@ -65,16 +68,31 @@ class Game:
 
 
     def start_game(self) -> None:
+        self.rebinding_action = None
         self._setup_run()
         self.context.start_run()
         self.state = "playing"
 
     def reset_to_menu(self) -> None:
         """Resetea por completo la partida y vuelve al menú inicial."""
+        self.rebinding_action = None
         self.entity_manager.clear()
         self._setup_run()
         self.context.start_run()
         self.state = "menu"
+
+    def open_settings(self) -> None:
+        self.rebinding_action = None
+        self.state = "settings"
+
+    def back_to_menu(self) -> None:
+        self.rebinding_action = None
+        self.state = "menu"
+
+    def change_resolution(self, width: int, height: int) -> None:
+        self.renderer.set_resolution(width, height)
+        self._playfield = self.renderer.playfield
+        self.context.set_screen(self._playfield)
 
     def _is_start_menu_event(self, event: pygame.event.Event) -> bool:
         clicked_start_button = (
@@ -87,6 +105,49 @@ class Game:
             and event.key in (pygame.K_RETURN, pygame.K_SPACE)
         )
         return clicked_start_button or pressed_start_key
+
+    def _is_open_settings_event(self, event: pygame.event.Event) -> bool:
+        return (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+            and self.renderer.settings_button_rect.collidepoint(event.pos)
+        )
+
+    def _handle_settings_click(self, pos: tuple[int, int]) -> None:
+        if self.renderer.settings_back_button_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.back_to_menu()
+            return
+
+        for action, rect in self.renderer.keybind_button_rects.items():
+            if rect.collidepoint(pos):
+                self.audio_manager.play_sfx("button_click")
+                self.rebinding_action = action
+                return
+
+        if self.renderer.reset_keybinds_button_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.keybinds.reset_defaults()
+            return
+
+        for res, rect in self.renderer.resolution_button_rects.items():
+            if rect.collidepoint(pos):
+                self.audio_manager.play_sfx("button_click")
+                self.change_resolution(res[0], res[1])
+                return
+
+        if self.renderer.music_vol_down_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.audio_manager.set_music_volume(self.audio_manager.music_volume - VOLUME_STEP)
+        elif self.renderer.music_vol_up_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.audio_manager.set_music_volume(self.audio_manager.music_volume + VOLUME_STEP)
+        elif self.renderer.sfx_vol_down_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.audio_manager.set_sfx_volume(self.audio_manager.sfx_volume - VOLUME_STEP)
+        elif self.renderer.sfx_vol_up_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.audio_manager.set_sfx_volume(self.audio_manager.sfx_volume + VOLUME_STEP)
 
     def _is_return_menu_event(self, event: pygame.event.Event) -> bool:
         clicked_return_button = (
@@ -109,7 +170,9 @@ class Game:
     def _toggle_pause(self) -> None:
         if self.state == "playing":
             self.state = "paused"
+            self.audio_manager.play_sfx("pause")
         elif self.state == "paused":
+            self.audio_manager.play_sfx("button_click")
             self.context.clock.tick(60)
             self.state = "playing"
 
@@ -117,14 +180,40 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                continue
+
+            if self.state == "settings":
+                if self.rebinding_action is not None:
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_ESCAPE:
+                            self.rebinding_action = None
+                        else:
+                            self.keybinds.rebind(self.rebinding_action, event.key)
+                            self.rebinding_action = None
+                    continue
+
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    self.back_to_menu()
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    self._handle_settings_click(event.pos)
+                continue
+            
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.state in ("playing", "paused"):
                     self._toggle_pause()
             elif self.state == "paused" and self._is_resume_pause_event(event):
                 self._toggle_pause()
-            elif self.state == "menu" and self._is_start_menu_event(event):
-                self.start_game()
+            elif self.state == "menu":
+                if self._is_open_settings_event(event):
+                    self.audio_manager.play_sfx("button_click")
+                    self.open_settings()
+                elif self._is_start_menu_event(event):
+                    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                        self.audio_manager.play_sfx("button_click")
+                    self.start_game()
             elif self.state in ("victory", "defeat") and self._is_return_menu_event(event):
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    self.audio_manager.play_sfx("button_click")
                 self.reset_to_menu()
 
     def handle_input(self) -> None:
@@ -141,8 +230,10 @@ class Game:
     def _check_end_conditions(self) -> None:
         if self.player.lives <= 0:
             self.state = "defeat"
+            self.audio_manager.play_sfx("defeat")
         elif self.entity_manager.boss is not None and self.entity_manager.boss.is_completed:
             self.state = "victory"
+            self.audio_manager.play_sfx("victory")
 
     def update(self) -> None:
         self.context.advance_game_time()
@@ -154,6 +245,14 @@ class Game:
         mouse_pos = pygame.mouse.get_pos()
         if self.state == "menu":
             self.renderer.render_menu(mouse_pos)
+        elif self.state == "settings":
+            self.renderer.render_settings(
+                self.keybinds,
+                self.rebinding_action,
+                self.audio_manager.music_volume,
+                self.audio_manager.sfx_volume,
+                mouse_pos,
+            )
         elif self.state in ("victory", "defeat"):
             self.renderer.render_end_screen(victory=(self.state == "victory"), mouse_pos=mouse_pos)
         else:

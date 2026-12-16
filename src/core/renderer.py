@@ -1,12 +1,17 @@
 import pygame
 
 from entities import EntityManager
-
+from .keybinds import ACTION_LABELS, BINDABLE_ACTIONS, Keybinds
 
 class Renderer:
     LOGICAL_WIDTH = 1280
     LOGICAL_HEIGHT = 720
     MARGIN = 24
+    RESOLUTIONS: tuple[tuple[int, int], ...] = (
+        (1024, 576),
+        (1200, 720),
+        (1280, 800),
+    )
 
     def __init__(
         self,
@@ -14,10 +19,29 @@ class Renderer:
         height: int = LOGICAL_HEIGHT,
         life_sprite: pygame.Surface | None = None,
     ) -> None:
+        self.life_sprite = life_sprite
+        self.title_font = pygame.font.Font(None, 72)
+        self.pause_font = pygame.font.Font(None, 54)
+        self.button_font = pygame.font.Font(None, 44)
+        self.hud_font = pygame.font.Font(None, 42)
+        self.small_font = pygame.font.Font(None, 30)
+
+        self.keybind_button_rects: dict[str, pygame.Rect] = {}
+        self.resolution_button_rects: dict[tuple[int, int], pygame.Rect] = {}
+        self.music_vol_down_rect = pygame.Rect(0, 0, 1, 1)
+        self.music_vol_up_rect = pygame.Rect(0, 0, 1, 1)
+        self.sfx_vol_down_rect = pygame.Rect(0, 0, 1, 1)
+        self.sfx_vol_up_rect = pygame.Rect(0, 0, 1, 1)
+        self.reset_keybinds_button_rect = pygame.Rect(0, 0, 1, 1)
+        self.settings_back_button_rect = pygame.Rect(0, 0, 1, 1)
+
+        self.set_resolution(width, height)
+
+    def set_resolution(self, width: int, height: int) -> None:
         self.screen = pygame.display.set_mode((width, height))
 
-        playfield_height = height - self.MARGIN * 2
-        playfield_width = (playfield_height * 6) // 7
+        playfield_height = max(200, height - self.MARGIN * 2)
+        playfield_width = max(200, (playfield_height * 6) // 7)
         self.playfield = pygame.Surface((playfield_width, playfield_height))
         self.playfield_rect = pygame.Rect(
             self.MARGIN, self.MARGIN, playfield_width, playfield_height
@@ -27,28 +51,32 @@ class Renderer:
         self.hud_rect = pygame.Rect(
             hud_x,
             self.MARGIN,
-            width - hud_x - self.MARGIN,
+            max(120, width - hud_x - self.MARGIN),
             playfield_height,
         )
-        self.title_font = pygame.font.Font(None, 72)
-        self.pause_font = pygame.font.Font(None, 54)
-        self.button_font = pygame.font.Font(None, 44)
-        self.hud_font = pygame.font.Font(None, 42)
         self.background = pygame.Surface((width, height))
-        self.life_sprite = life_sprite
 
-        btn_w, btn_h = 320, 76
+        btn_w, btn_h = 320, 70
+        center_x = width // 2
+        center_y = height // 2
+
         self.start_button_rect = pygame.Rect(
-            (width - btn_w) // 2,
-            (height - btn_h) // 2 + 40,
+            center_x - btn_w // 2,
+            center_y,
+            btn_w,
+            btn_h,
+        )
+        self.settings_button_rect = pygame.Rect(
+            center_x - btn_w // 2,
+            center_y + btn_h + 18,
             btn_w,
             btn_h,
         )
 
         ret_w, ret_h = 360, 76
         self.return_button_rect = pygame.Rect(
-            (width - ret_w) // 2,
-            (height - ret_h) // 2 + 60,
+            center_x - ret_w // 2,
+            center_y + 60,
             ret_w,
             ret_h,
         )
@@ -61,7 +89,76 @@ class Renderer:
             res_h,
         )
 
+        self._build_settings_rects(width, height)
         self._draw_static_frame()
+
+    def _build_settings_rects(self, width: int, height: int) -> None:
+        self.keybind_button_rects.clear()
+        self.resolution_button_rects.clear()
+
+        left_x = max(40, width // 14)
+        row_start_y = max(120, height // 6)
+        row_h = 42
+        row_gap = 10
+
+        for idx, action in enumerate(BINDABLE_ACTIONS):
+            y = row_start_y + idx * (row_h + row_gap)
+            self.keybind_button_rects[action] = pygame.Rect(left_x + 165, y, 170, row_h)
+
+        reset_y = row_start_y + len(BINDABLE_ACTIONS) * (row_h + row_gap) + 10
+        self.reset_keybinds_button_rect = pygame.Rect(left_x, reset_y, 240, 44)
+
+        right_x = max(left_x + 380, width // 2 + 40)
+        res_y = row_start_y + 34
+        res_w, res_h = 140, 40
+        for idx, res in enumerate(self.RESOLUTIONS):
+            self.resolution_button_rects[res] = pygame.Rect(
+                right_x + idx * (res_w + 10), res_y, res_w, res_h
+            )
+
+        vol_base_y = res_y + 115
+        self.music_vol_down_rect = pygame.Rect(right_x + 170, vol_base_y, 44, 38)
+        self.music_vol_up_rect = pygame.Rect(right_x + 295, vol_base_y, 44, 38)
+
+        sfx_y = vol_base_y + 56
+        self.sfx_vol_down_rect = pygame.Rect(right_x + 170, sfx_y, 44, 38)
+        self.sfx_vol_up_rect = pygame.Rect(right_x + 295, sfx_y, 44, 38)
+
+        self.settings_back_button_rect = pygame.Rect(
+            (width - 260) // 2,
+            height - 78,
+            260,
+            54,
+        )
+
+    def _draw_button(
+        self,
+        surface: pygame.Surface,
+        rect: pygame.Rect,
+        text: str,
+        mouse_pos: tuple[int, int],
+        *,
+        font: pygame.font.Font | None = None,
+        active: bool = False,
+    ) -> None:
+        used_font = font or self.button_font
+        hovered = rect.collidepoint(mouse_pos)
+        if active:
+            btn_color = (135, 90, 235)
+            border_color = (245, 235, 255)
+        elif hovered:
+            btn_color = (110, 75, 210)
+            border_color = (220, 205, 255)
+        else:
+            btn_color = (75, 50, 150)
+            border_color = (155, 135, 220)
+
+        pygame.draw.rect(surface, btn_color, rect, border_radius=10)
+        pygame.draw.rect(surface, border_color, rect, width=2, border_radius=10)
+
+        label_surf = used_font.render(text, True, (255, 255, 255))
+        label_rect = label_surf.get_rect(center=rect.center)
+        surface.blit(label_surf, label_rect)
 
     def _draw_static_frame(self) -> None:
         self.background.fill((16, 16, 28))
@@ -92,16 +189,7 @@ class Renderer:
         text_rect = text_surf.get_rect(center=(self.playfield.get_width() // 2, self.playfield.get_height() // 2 - 20))
         self.playfield.blit(text_surf, text_rect)
 
-        hovered = self.resume_button_rect.collidepoint(local_mouse_pos)
-        btn_color = (110, 75, 210) if hovered else (75, 50, 150)
-        border_color = (220, 205, 255) if hovered else (155, 135, 220)
-
-        pygame.draw.rect(self.playfield, btn_color, self.resume_button_rect, border_radius=10)
-        pygame.draw.rect(self.playfield, border_color, self.resume_button_rect, width=2, border_radius=10)
-
-        label_surf = self.button_font.render("Reanudar", True, (255, 255, 255))
-        label_rect = label_surf.get_rect(center=self.resume_button_rect.center)
-        self.playfield.blit(label_surf, label_rect)
+        self._draw_button(self.playfield, self.resume_button_rect, "Reanudar", local_mouse_pos)
 
     def render_menu(self, mouse_pos: tuple[int, int]) -> None:
         self.screen.fill((16, 16, 28))
@@ -112,16 +200,103 @@ class Renderer:
         )
         self.screen.blit(title_surf, title_rect)
 
-        hovered = self.start_button_rect.collidepoint(mouse_pos)
-        btn_color = (110, 75, 210) if hovered else (75, 50, 150)
-        border_color = (220, 205, 255) if hovered else (155, 135, 220)
+        self._draw_button(self.screen, self.start_button_rect, "Empezar partida", mouse_pos)
+        self._draw_button(self.screen, self.settings_button_rect, "Ajustes", mouse_pos)
 
-        pygame.draw.rect(self.screen, btn_color, self.start_button_rect, border_radius=10)
-        pygame.draw.rect(self.screen, border_color, self.start_button_rect, width=2, border_radius=10)
+        pygame.display.flip()
 
-        label_surf = self.button_font.render("Empezar partida", True, (255, 255, 255))
-        label_rect = label_surf.get_rect(center=self.start_button_rect.center)
-        self.screen.blit(label_surf, label_rect)
+    def render_settings(
+        self,
+        keybinds: Keybinds,
+        rebinding_action: str | None,
+        music_volume: float,
+        sfx_volume: float,
+        mouse_pos: tuple[int, int],
+    ) -> None:
+        self.screen.fill((16, 16, 28))
+
+        header_surf = self.pause_font.render("Ajustes", True, (245, 240, 255))
+        header_rect = header_surf.get_rect(center=(self.screen.get_width() // 2, 52))
+        self.screen.blit(header_surf, header_rect)
+
+        # Columna izquierda: Controles
+        first_rect = self.keybind_button_rects[BINDABLE_ACTIONS[0]]
+        ctrl_title = self.hud_font.render("Controles", True, (225, 210, 255))
+        self.screen.blit(ctrl_title, (first_rect.x - 165, first_rect.y - 42))
+
+        for action in BINDABLE_ACTIONS:
+            rect = self.keybind_button_rects[action]
+            label = ACTION_LABELS.get(action, action)
+            lbl_surf = self.small_font.render(label, True, (235, 230, 250))
+            self.screen.blit(lbl_surf, (rect.x - 165, rect.y + 10))
+
+            if rebinding_action == action:
+                key_text = "Pulsa tecla..."
+                is_active = True
+            else:
+                key_code = getattr(keybinds, action)
+                key_text = pygame.key.name(key_code).upper()
+                is_active = False
+
+            self._draw_button(
+                self.screen,
+                rect,
+                key_text,
+                mouse_pos,
+                font=self.small_font,
+                active=is_active,
+            )
+
+        self._draw_button(
+            self.screen,
+            self.reset_keybinds_button_rect,
+            "Restaurar teclas",
+            mouse_pos,
+            font=self.small_font,
+        )
+
+        # Columna derecha: Pantalla y Volumen
+        any_res_rect = next(iter(self.resolution_button_rects.values()))
+        screen_title = self.hud_font.render("Pantalla", True, (225, 210, 255))
+        self.screen.blit(screen_title, (any_res_rect.x, any_res_rect.y - 42))
+
+        current_size = (self.screen.get_width(), self.screen.get_height())
+        for res, rect in self.resolution_button_rects.items():
+            self._draw_button(
+                self.screen,
+                rect,
+                f"{res[0]}x{res[1]}",
+                mouse_pos,
+                font=self.small_font,
+                active=(res == current_size),
+            )
+
+        vol_title = self.hud_font.render("Volumen", True, (225, 210, 255))
+        self.screen.blit(vol_title, (self.music_vol_down_rect.x - 170, self.music_vol_down_rect.y - 44))
+
+        # Música
+        m_lbl = self.small_font.render("Música", True, (235, 230, 250))
+        self.screen.blit(m_lbl, (self.music_vol_down_rect.x - 170, self.music_vol_down_rect.y + 8))
+        self._draw_button(self.screen, self.music_vol_down_rect, "-", mouse_pos, font=self.small_font)
+        m_val = self.small_font.render(f"{int(music_volume * 100)}%", True, (255, 255, 255))
+        self.screen.blit(m_val, (self.music_vol_down_rect.right + 14, self.music_vol_down_rect.y + 8))
+        self._draw_button(self.screen, self.music_vol_up_rect, "+", mouse_pos, font=self.small_font)
+
+        # Efectos
+        s_lbl = self.small_font.render("Efectos", True, (235, 230, 250))
+        self.screen.blit(s_lbl, (self.sfx_vol_down_rect.x - 170, self.sfx_vol_down_rect.y + 8))
+        self._draw_button(self.screen, self.sfx_vol_down_rect, "-", mouse_pos, font=self.small_font)
+        s_val = self.small_font.render(f"{int(sfx_volume * 100)}%", True, (255, 255, 255))
+        self.screen.blit(s_val, (self.sfx_vol_down_rect.right + 14, self.sfx_vol_down_rect.y + 8))
+        self._draw_button(self.screen, self.sfx_vol_up_rect, "+", mouse_pos, font=self.small_font)
+
+        self._draw_button(
+            self.screen,
+            self.settings_back_button_rect,
+            "Volver",
+            mouse_pos,
+            font=self.button_font,
+        )
 
         pygame.display.flip()
 
@@ -137,16 +312,7 @@ class Renderer:
         )
         self.screen.blit(title_surf, title_rect)
 
-        hovered = self.return_button_rect.collidepoint(mouse_pos)
-        btn_color = (110, 75, 210) if hovered else (75, 50, 150)
-        border_color = (220, 205, 255) if hovered else (155, 135, 220)
-
-        pygame.draw.rect(self.screen, btn_color, self.return_button_rect, border_radius=10)
-        pygame.draw.rect(self.screen, border_color, self.return_button_rect, width=2, border_radius=10)
-
-        label_surf = self.button_font.render("Volver al menú", True, (255, 255, 255))
-        label_rect = label_surf.get_rect(center=self.return_button_rect.center)
-        self.screen.blit(label_surf, label_rect)
+        self._draw_button(self.screen, self.return_button_rect, "Volver al menú", mouse_pos)
 
         pygame.display.flip()
 

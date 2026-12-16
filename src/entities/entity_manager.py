@@ -1,17 +1,28 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
 from .player import Player
 
+if TYPE_CHECKING:
+    from core.audio_manager import AudioManager
 
 class EntityManager:
     """Almacena y gestiona todas las entidades activas del juego."""
 
-    def __init__(self, player: Player | None = None) -> None:
+    def __init__(self, player: Player | None = None, audio_manager: AudioManager | None = None,) -> None:
         self.player = player
+        self.audio_manager = audio_manager
         self.enemies: list[Enemy] = []
         self.bullets: list[Bullet] = []
         self.boss: Boss | None = None
+
+    def _play_sfx(self, name: str) -> None:
+        if self.audio_manager is not None:
+            self.audio_manager.play_sfx(name)
 
     def add_enemy(self, enemy: Enemy) -> None:
         self.enemies.append(enemy)
@@ -45,7 +56,13 @@ class EntityManager:
                 if bullet_rect.colliderect(enemy.get_rect()):
                     enemy.take_damage(1)
                     bullet.kill()
+                    if enemy.hp <= 0:
+                        self._play_sfx("enemy_death")
+                    else:
+                        self._play_sfx("enemy_hit")
                     break
+
+        lives_before = self.player.lives if self.player is not None else 0
 
         # Balas de los enemigos hacia el jugador
         if self.player is not None and self.player.lives > 0:
@@ -68,11 +85,16 @@ class EntityManager:
                     self.player.take_damage(1)
                     break
 
+        if self.player is not None and self.player.lives < lives_before:
+            self._play_sfx("player_hurt")
 
     def update(self) -> None:
         if self.player is not None:
             self.player.update()
-            self.bullets.extend(self.player.act())
+            new_bullets = self.player.act()
+            if new_bullets:
+                self._play_sfx("shoot")
+            self.bullets.extend(new_bullets)
 
         for enemy in self.enemies:
             self.bullets.extend(enemy.act())

@@ -18,6 +18,14 @@ class PhasedSpriteId(StrEnum):
 
 class AudioId(StrEnum):
     MUSIC = "bgm.mp3"
+    SHOOT = "shoot.mp3"
+    ENEMY_HIT = "enemy_hit.mp3"
+    ENEMY_DEATH = "enemy_death.mp3"
+    PLAYER_HURT = "player_hurt.mp3"
+    BUTTON_CLICK = "button_click.mp3"
+    PAUSE = "pause.mp3"
+    VICTORY = "victory.mp3"
+    DEFEAT = "defeat.mp3"
 
 
 class AssetManager:

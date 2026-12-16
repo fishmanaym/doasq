@@ -25,3 +25,6 @@ class GameContext:
     def advance_game_time(self) -> None:
         """Solo se llama cuando la partida está activa."""
         self.elapsed_time += self.dt
+
+    def set_screen(self, screen: pygame.Surface) -> None:
+        self.screen = screen
