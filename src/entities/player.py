@@ -26,7 +26,6 @@ class Player(Entity):
         shot_type: ShotType,
         lives=3,
         movement_speed=400,
-        cooldown=0.5,
     ) -> None:
         super().__init__(context, x, y, sprite)
         self.lives = lives
@@ -34,8 +33,6 @@ class Player(Entity):
         self.movement_speed = movement_speed
         self.focused = False
         self.shooting = False
-        self.cooldown = cooldown
-        self.last_shot_time = -cooldown
         self.__shoot = shot_type
         self.invulnerable_timer = 0.0
         self.invulnerable_duration = 1.0
@@ -53,17 +50,9 @@ class Player(Entity):
         if not self.shooting:
             return []
 
-        current_time = self.context.elapsed_time
-
-        if current_time - self.last_shot_time < self.cooldown:
-            return []
-
-        self.last_shot_time = current_time
-
         top_y = self.y - self.sprite.get_height() / 2
         bullet_specs = self.__shoot(self.x, top_y, self.context.elapsed_time)
-        bullets = [Bullet(self.context, *spec) for spec in bullet_specs]
-        return bullets
+        return [Bullet(self.context, *spec) for spec in bullet_specs]
 
     def __move_horizontal(self, movement: float) -> None:
         half_width = self.sprite.get_width() / 2

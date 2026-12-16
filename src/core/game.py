@@ -50,11 +50,11 @@ class Game:
             shot_type=StraightShot(
                 bullet_sprite=self.bullet_sprite,
                 angle=(-pi) / 2,
-                speed=200.0,
+                speed=1200.0,
+                cooldown=0.1,
                 degrees=False,
                 from_player=True,
             ),
-            cooldown=0.5,
         )
         self.entity_manager = EntityManager(player=self.player, audio_manager=self.audio_manager,)
         self.spawn_scheduler = SpawnScheduler(self.entity_manager)
