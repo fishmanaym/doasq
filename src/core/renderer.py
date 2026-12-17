@@ -72,6 +72,12 @@ class Renderer:
             btn_w,
             btn_h,
         )
+        self.quit_button_rect = pygame.Rect(
+            center_x - btn_w // 2,
+            center_y + (btn_h + 18) * 2,
+            btn_w,
+            btn_h,
+        )
 
         ret_w, ret_h = 360, 76
         self.return_button_rect = pygame.Rect(
@@ -202,6 +208,7 @@ class Renderer:
 
         self._draw_button(self.screen, self.start_button_rect, "Empezar partida", mouse_pos)
         self._draw_button(self.screen, self.settings_button_rect, "Ajustes", mouse_pos)
+        self._draw_button(self.screen, self.quit_button_rect, "Salir", mouse_pos)
 
         pygame.display.flip()
 

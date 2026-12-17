@@ -119,6 +119,13 @@ class Game:
             and self.renderer.settings_button_rect.collidepoint(event.pos)
         )
 
+    def _is_quit_menu_event(self, event: pygame.event.Event) -> bool:
+        return (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+            and self.renderer.quit_button_rect.collidepoint(event.pos)
+        )
+
     def _handle_settings_click(self, pos: tuple[int, int]) -> None:
         if self.renderer.settings_back_button_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
@@ -213,6 +220,9 @@ class Game:
                 if self._is_open_settings_event(event):
                     self.audio_manager.play_sfx("button_click")
                     self.open_settings()
+                elif self._is_quit_menu_event(event):
+                    self.audio_manager.play_sfx("button_click")
+                    self.running = False
                 elif self._is_start_menu_event(event):
                     if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                         self.audio_manager.play_sfx("button_click")
