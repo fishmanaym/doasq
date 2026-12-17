@@ -27,7 +27,7 @@ def load_enemies(
     h = playfield.get_height()
     # load sprites
     enemy_sprite = asset_manager.get_sprite(SpriteId.ENEMY, size=(75, 42))
-    bullet_sprite = asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+    bullet_sprite = asset_manager.get_text_sprite("2", size=(15, 15))
     boss_sprites = asset_manager.get_sprites(PhasedSpriteId.SUDOKU, size=(174, 174))
 
     # Sample single enemy spawn

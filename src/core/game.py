@@ -3,7 +3,7 @@ from typing import Literal
 
 import pygame
 
-from behaviors.shot_types import StraightShot
+from behaviors.shot_types import RandomSpriteShot, StraightShot
 from entities import EntityManager, Player
 
 from .assets import AssetManager, SpriteId
@@ -33,7 +33,10 @@ class Game:
 
         self._asset_manager = AssetManager()
         self.player_sprite = self._asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
-        self.bullet_sprite = self._asset_manager.get_sprite(SpriteId.BULLET, size=(15, 15))
+        self.player_bullet_sprites = [
+            self._asset_manager.get_text_sprite(str(n), size=(15, 15))
+            for n in range(1, 10)
+        ]
         self.renderer.life_sprite = self._asset_manager.get_sprite(SpriteId.LIFE, size=(64, 64))
 
         self.audio_manager = AudioManager(self._asset_manager)
@@ -47,13 +50,16 @@ class Game:
             self._playfield.get_width() / 2,
             self._playfield.get_height() / 2,
             self.player_sprite,
-            shot_type=StraightShot(
-                bullet_sprite=self.bullet_sprite,
-                angle=(-pi) / 2,
-                speed=1200.0,
-                cooldown=0.1,
-                degrees=False,
-                from_player=True,
+            shot_type=RandomSpriteShot(
+                StraightShot(
+                    bullet_sprite=self.player_bullet_sprites[0],
+                    angle=(-pi) / 2,
+                    speed=1200.0,
+                    cooldown=0.1,
+                    degrees=False,
+                    from_player=True,
+                ),
+                self.player_bullet_sprites,
             ),
         )
         self.entity_manager = EntityManager(player=self.player, audio_manager=self.audio_manager,)

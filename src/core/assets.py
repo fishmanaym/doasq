@@ -8,7 +8,6 @@ import pygame
 class SpriteId(StrEnum):
     PLAYER = "pencil.png"
     ENEMY = "eraser.png"
-    BULLET = "shot.png"
     LIFE = "pencil_sharpener.png"
 
 
@@ -74,6 +73,18 @@ class AssetManager:
         if size is not None:
             sprites = [pygame.transform.smoothscale(sprite, size) for sprite in sprites]
         return sprites
+
+    def get_text_sprite(
+        self,
+        text: str,
+        size: tuple[int, int] | None = None,
+        color: tuple[int, int, int] = (0, 0, 0),
+    ) -> pygame.Surface:
+        font = pygame.font.Font(None, 32)
+        sprite = font.render(text, True, color).convert_alpha()
+        if size is not None:
+            sprite = pygame.transform.smoothscale(sprite, size)
+        return sprite
 
     def get_audio_path(self, id: AudioId) -> Path:
         return self.AUDIOS_DIR / id
