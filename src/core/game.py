@@ -10,7 +10,7 @@ from .assets import AssetManager, SpriteId
 from .audio_manager import AudioManager
 from .enemy_loader import load_enemies
 from .game_context import GameContext
-from .keybinds import BINDABLE_ACTIONS, Keybinds
+from .keybinds import Keybinds
 from .renderer import Renderer
 from .spawn_scheduler import SpawnScheduler
 
@@ -197,7 +197,7 @@ class Game:
                 elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     self._handle_settings_click(event.pos)
                 continue
-            
+
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.state in ("playing", "paused"):
                     self._toggle_pause()

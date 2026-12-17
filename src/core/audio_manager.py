@@ -9,6 +9,7 @@ class AudioManager:
         self.music_volume: float = 0.5
         self.sfx_volume: float = 0.7
         self._sounds: dict[str, pygame.mixer.Sound] = {}
+        self._dedicated_channels: dict[str, pygame.mixer.Channel] = {}
 
         if pygame.mixer.get_init() is None:
             try:
@@ -16,10 +17,17 @@ class AudioManager:
             except pygame.error:
                 pass
 
+        self._enabled = pygame.mixer.get_init() is not None
+        if not self._enabled:
+            return
+
+        pygame.mixer.set_reserved(1)
+        self._dedicated_channels["shoot"] = pygame.mixer.Channel(0)
+
         try:
             pygame.mixer.music.load(asset_manager.get_audio_path(AudioId.MUSIC))
             pygame.mixer.music.set_volume(self.music_volume)
-        except Exception:
+        except (pygame.error, OSError):
             pass
 
         self._load_optional_sfx()
@@ -42,39 +50,39 @@ class AudioManager:
             try:
                 path = self._asset_manager.get_audio_path(audio_id)
                 sound = pygame.mixer.Sound(path)
-                sound.set_volume(self.sfx_volume)
-                self._sounds[key] = sound
-            except Exception:
-                pass
+            except (pygame.error, OSError):
+                continue
+            sound.set_volume(self.sfx_volume)
+            self._sounds[key] = sound
 
     def start_music(self) -> None:
+        if not self._enabled:
+            return
         try:
             pygame.mixer.music.set_volume(self.music_volume)
             pygame.mixer.music.play(loops=-1)
-        except Exception:
+        except pygame.error:
             pass
 
     def set_music_volume(self, volume: float) -> None:
         self.music_volume = max(0.0, min(1.0, round(volume, 2)))
-        try:
+        if self._enabled:
             pygame.mixer.music.set_volume(self.music_volume)
-        except Exception:
-            pass
 
     def set_sfx_volume(self, volume: float) -> None:
         self.sfx_volume = max(0.0, min(1.0, round(volume, 2)))
         for sound in self._sounds.values():
-            try:
-                sound.set_volume(self.sfx_volume)
-            except Exception:
-                pass
+            sound.set_volume(self.sfx_volume)
 
     def play_sfx(self, name: str) -> None:
+        if not self._enabled:
+            return
         sound = self._sounds.get(name)
         if sound is None:
             return
-        try:
-            sound.set_volume(self.sfx_volume)
+        sound.set_volume(self.sfx_volume)
+        channel = self._dedicated_channels.get(name)
+        if channel is not None:
+            channel.play(sound)
+        else:
             sound.play()
-        except Exception:
-            pass
