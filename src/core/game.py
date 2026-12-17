@@ -30,8 +30,10 @@ class Game:
         self.context = GameContext(self._playfield)
         self.keybinds = Keybinds()
         self.rebinding_action: str | None = None
+        
 
         self._asset_manager = AssetManager()
+        self.renderer.set_background(self._asset_manager.get_sprite(SpriteId.BACKGROUND))
         self.player_sprite = self._asset_manager.get_sprite(SpriteId.PLAYER, size=(27, 75))
         self.player_bullet_sprites = [
             self._asset_manager.get_text_sprite(str(n), size=(15, 15))

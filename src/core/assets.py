@@ -9,6 +9,7 @@ class SpriteId(StrEnum):
     PLAYER = "pencil.png"
     ENEMY = "eraser.png"
     LIFE = "pencil_sharpener.png"
+    BACKGROUND = "background.png"
 
 
 class PhasedSpriteId(StrEnum):

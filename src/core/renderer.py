@@ -20,8 +20,12 @@ class Renderer:
         width: int = LOGICAL_WIDTH,
         height: int = LOGICAL_HEIGHT,
         life_sprite: pygame.Surface | None = None,
+        bg_sprite: pygame.Surface | None = None,
     ) -> None:
         self.life_sprite = life_sprite
+        self._bg_raw: pygame.Surface | None = bg_sprite
+        self._playfield_bg: pygame.Surface | None = None
+
         self.title_font = pygame.font.Font(None, 72)
         self.pause_font = pygame.font.Font(None, 54)
         self.button_font = pygame.font.Font(None, 44)
@@ -39,6 +43,29 @@ class Renderer:
 
         self.set_resolution(width, height)
 
+    def _build_background(self, raw_bg: pygame.Surface) -> pygame.Surface:
+        w, h = raw_bg.get_size()
+        crop_x = int(w * 0.18)
+        crop_y = int(h * 0.12)
+        crop_rect = pygame.Rect(
+            crop_x,
+            crop_y,
+            max(1, w - 2 * crop_x),
+            max(1, h - 2 * crop_y),
+        )
+        cropped = raw_bg.subsurface(crop_rect).copy().convert()
+        return pygame.transform.smoothscale(
+            cropped,
+            (self.playfield.get_width(), self.playfield.get_height()),
+        )
+
+    def set_background(self, bg_sprite: pygame.Surface | None) -> None:
+        self._bg_raw = bg_sprite
+        if self._bg_raw is not None and hasattr(self, "playfield"):
+            self._playfield_bg = self._build_background(self._bg_raw)
+        else:
+            self._playfield_bg = None
+
     def set_resolution(self, width: int, height: int) -> None:
         self.screen = pygame.display.set_mode((width, height))
 
@@ -48,6 +75,9 @@ class Renderer:
         self.playfield_rect = pygame.Rect(
             self.MARGIN, self.MARGIN, playfield_width, playfield_height
         )
+
+        if self._bg_raw is not None:
+            self._playfield_bg = self._build_background(self._bg_raw)
 
         hud_x = self.playfield_rect.right + self.MARGIN
         self.hud_rect = pygame.Rect(
@@ -335,7 +365,9 @@ class Renderer:
     def render(self, entity_manager: EntityManager, lives: int, *, paused: bool = False, mouse_pos: tuple[int, int] = (0, 0)) -> None:
         self.screen.blit(self.background, (0, 0))
         self._draw_hp_bar(lives)
-        self.playfield.fill("purple")
+        self.playfield.fill((245, 244, 238))
+        if self._playfield_bg is not None:
+            self.playfield.blit(self._playfield_bg, (0, 0))
         entity_manager.draw()
 
         if paused:
