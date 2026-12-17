@@ -174,11 +174,13 @@ class Game:
         )
         return clicked_return_button or pressed_return_key
 
-    def _is_resume_pause_event(self, event: pygame.event.Event) -> bool:
+    def _playfield_click_pos(self, event: pygame.event.Event) -> tuple[int, int] | None:
         if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
-            return False
-        local_pos = (event.pos[0] - self.renderer.playfield_rect.x, event.pos[1] - self.renderer.playfield_rect.y)
-        return self.renderer.resume_button_rect.collidepoint(local_pos)
+            return None
+        return (
+            event.pos[0] - self.renderer.playfield_rect.x,
+            event.pos[1] - self.renderer.playfield_rect.y,
+        )
 
     def _toggle_pause(self) -> None:
         if self.state == "playing":
@@ -214,8 +216,14 @@ class Game:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.state in ("playing", "paused"):
                     self._toggle_pause()
-            elif self.state == "paused" and self._is_resume_pause_event(event):
-                self._toggle_pause()
+            elif self.state == "paused":
+                local_pos = self._playfield_click_pos(event)
+                if local_pos is not None:
+                    if self.renderer.resume_button_rect.collidepoint(local_pos):
+                        self._toggle_pause()
+                    elif self.renderer.pause_menu_button_rect.collidepoint(local_pos):
+                        self.audio_manager.play_sfx("button_click")
+                        self.reset_to_menu()
             elif self.state == "menu":
                 if self._is_open_settings_event(event):
                     self.audio_manager.play_sfx("button_click")

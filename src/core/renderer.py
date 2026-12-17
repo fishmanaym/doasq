@@ -1,7 +1,9 @@
 import pygame
 
 from entities import EntityManager
+
 from .keybinds import ACTION_LABELS, BINDABLE_ACTIONS, Keybinds
+
 
 class Renderer:
     LOGICAL_WIDTH = 1280
@@ -91,6 +93,12 @@ class Renderer:
         self.resume_button_rect = pygame.Rect(
             (playfield_width - res_w) // 2,
             (playfield_height - res_h) // 2 + 55,
+            res_w,
+            res_h,
+        )
+        self.pause_menu_button_rect = pygame.Rect(
+            (playfield_width - res_w) // 2,
+            (playfield_height - res_h) // 2 + 55 + res_h + 16,
             res_w,
             res_h,
         )
@@ -196,6 +204,7 @@ class Renderer:
         self.playfield.blit(text_surf, text_rect)
 
         self._draw_button(self.playfield, self.resume_button_rect, "Reanudar", local_mouse_pos)
+        self._draw_button(self.playfield, self.pause_menu_button_rect, "Volver al menú", local_mouse_pos)
 
     def render_menu(self, mouse_pos: tuple[int, int]) -> None:
         self.screen.fill((16, 16, 28))
