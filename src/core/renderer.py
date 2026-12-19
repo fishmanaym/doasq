@@ -10,9 +10,9 @@ class Renderer:
     LOGICAL_HEIGHT = 720
     MARGIN = 24
     RESOLUTIONS: tuple[tuple[int, int], ...] = (
-        (1024, 576),
-        (1200, 720),
-        (1280, 800),
+        (1280, 720),
+        (1600, 900),
+        (1920, 1080),
     )
 
     def __init__(
@@ -34,6 +34,9 @@ class Renderer:
 
         self.keybind_button_rects: dict[str, pygame.Rect] = {}
         self.resolution_button_rects: dict[tuple[int, int], pygame.Rect] = {}
+        self.fullscreen_button_rect = pygame.Rect(0, 0, 1, 1)
+        self.fullscreen = False
+        self.windowed_size: tuple[int, int] = (width, height)
         self.music_vol_down_rect = pygame.Rect(0, 0, 1, 1)
         self.music_vol_up_rect = pygame.Rect(0, 0, 1, 1)
         self.sfx_vol_down_rect = pygame.Rect(0, 0, 1, 1)
@@ -66,8 +69,22 @@ class Renderer:
         else:
             self._playfield_bg = None
 
-    def set_resolution(self, width: int, height: int) -> None:
-        self.screen = pygame.display.set_mode((width, height))
+    def set_resolution(
+        self,
+        width: int,
+        height: int,
+        *,
+        fullscreen: bool | None = None,
+    ) -> None:
+        if fullscreen is not None:
+            self.fullscreen = fullscreen
+
+        if self.fullscreen:
+            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+            width, height = self.screen.get_size()
+        else:
+            self.windowed_size = (width, height)
+            self.screen = pygame.display.set_mode((width, height))
 
         playfield_height = max(200, height - self.MARGIN * 2)
         playfield_width = max(200, (playfield_height * 6) // 7)
@@ -136,6 +153,10 @@ class Renderer:
         self._build_settings_rects(width, height)
         self._draw_static_frame()
 
+    def toggle_fullscreen(self) -> None:
+        w, h = self.windowed_size
+        self.set_resolution(w, h, fullscreen=not self.fullscreen)
+
     def _build_settings_rects(self, width: int, height: int) -> None:
         self.keybind_button_rects.clear()
         self.resolution_button_rects.clear()
@@ -160,7 +181,10 @@ class Renderer:
                 right_x + idx * (res_w + 10), res_y, res_w, res_h
             )
 
-        vol_base_y = res_y + 115
+        fs_y = res_y + res_h + 12
+        self.fullscreen_button_rect = pygame.Rect(right_x, fs_y, 260, 40)
+
+        vol_base_y = fs_y + 105
         self.music_vol_down_rect = pygame.Rect(right_x + 170, vol_base_y, 44, 38)
         self.music_vol_up_rect = pygame.Rect(right_x + 295, vol_base_y, 44, 38)
 
@@ -314,8 +338,18 @@ class Renderer:
                 f"{res[0]}x{res[1]}",
                 mouse_pos,
                 font=self.small_font,
-                active=(res == current_size),
+                active=(not self.fullscreen and res == current_size),
             )
+
+        fs_label = "Pantalla completa: Sí" if self.fullscreen else "Pantalla completa: No"
+        self._draw_button(
+            self.screen,
+            self.fullscreen_button_rect,
+            fs_label,
+            mouse_pos,
+            font=self.small_font,
+            active=self.fullscreen,
+        )
 
         vol_title = self.hud_font.render("Volumen", True, (225, 210, 255))
         self.screen.blit(vol_title, (self.music_vol_down_rect.x - 170, self.music_vol_down_rect.y - 44))

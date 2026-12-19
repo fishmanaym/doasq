@@ -26,6 +26,8 @@ class Game:
         self.running = True
         self.state: GameState = "menu"
         self.renderer = Renderer(width, height)
+        self.renderer.render_menu(pygame.mouse.get_pos())
+        pygame.event.pump()
         self._playfield = self.renderer.playfield
         self.context = GameContext(self._playfield)
         self.keybinds = Keybinds()
@@ -98,7 +100,12 @@ class Game:
         self.state = "menu"
 
     def change_resolution(self, width: int, height: int) -> None:
-        self.renderer.set_resolution(width, height)
+        self.renderer.set_resolution(width, height, fullscreen=False)
+        self._playfield = self.renderer.playfield
+        self.context.set_screen(self._playfield)
+
+    def toggle_fullscreen(self) -> None:
+        self.renderer.toggle_fullscreen()
         self._playfield = self.renderer.playfield
         self.context.set_screen(self._playfield)
 
@@ -151,6 +158,11 @@ class Game:
                 self.change_resolution(res[0], res[1])
                 return
 
+        if self.renderer.fullscreen_button_rect.collidepoint(pos):
+            self.audio_manager.play_sfx("button_click")
+            self.toggle_fullscreen()
+            return
+
         if self.renderer.music_vol_down_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.audio_manager.set_music_volume(self.audio_manager.music_volume - VOLUME_STEP)
@@ -197,6 +209,14 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+                continue
+
+            if (
+                event.type == pygame.KEYDOWN
+                and event.key == pygame.K_F11
+                and not (self.state == "settings" and self.rebinding_action is not None)
+            ):
+                self.toggle_fullscreen()
                 continue
 
             if self.state == "settings":
