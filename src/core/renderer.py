@@ -9,6 +9,8 @@ class Renderer:
     LOGICAL_WIDTH = 1280
     LOGICAL_HEIGHT = 720
     MARGIN = 24
+    LOGICAL_PLAYFIELD_HEIGHT = LOGICAL_HEIGHT - MARGIN * 2
+    LOGICAL_PLAYFIELD_WIDTH = (LOGICAL_PLAYFIELD_HEIGHT * 6) // 7
     RESOLUTIONS: tuple[tuple[int, int], ...] = (
         (1280, 720),
         (1600, 900),
@@ -22,9 +24,15 @@ class Renderer:
         life_sprite: pygame.Surface | None = None,
         bg_sprite: pygame.Surface | None = None,
     ) -> None:
+        self._life_sprite_raw: pygame.Surface | None = None
+        self._life_sprite_scaled: pygame.Surface | None = None
+        self._ui_scale: float = 1.0
         self.life_sprite = life_sprite
         self._bg_raw: pygame.Surface | None = bg_sprite
         self._playfield_bg: pygame.Surface | None = None
+        self.playfield = pygame.Surface(
+            (self.LOGICAL_PLAYFIELD_WIDTH, self.LOGICAL_PLAYFIELD_HEIGHT)
+        )
 
         self.title_font = pygame.font.Font(None, 72)
         self.pause_font = pygame.font.Font(None, 54)
@@ -45,6 +53,31 @@ class Renderer:
         self.settings_back_button_rect = pygame.Rect(0, 0, 1, 1)
 
         self.set_resolution(width, height)
+
+    @property
+    def life_sprite(self) -> pygame.Surface | None:
+        return self._life_sprite_raw
+
+    @life_sprite.setter
+    def life_sprite(self, value: pygame.Surface | None) -> None:
+        self._life_sprite_raw = value
+        self._update_scaled_life_sprite()
+
+    def _update_scaled_life_sprite(self) -> None:
+        if self._life_sprite_raw is None:
+            self._life_sprite_scaled = None
+            return
+        if abs(self._ui_scale - 1.0) < 1e-6:
+            self._life_sprite_scaled = self._life_sprite_raw
+            return
+        w, h = self._life_sprite_raw.get_size()
+        target_size = (
+            max(1, round(w * self._ui_scale)),
+            max(1, round(h * self._ui_scale)),
+        )
+        self._life_sprite_scaled = pygame.transform.smoothscale(
+            self._life_sprite_raw, target_size
+        )
 
     def _build_background(self, raw_bg: pygame.Surface) -> pygame.Surface:
         w, h = raw_bg.get_size()
@@ -86,9 +119,11 @@ class Renderer:
             self.windowed_size = (width, height)
             self.screen = pygame.display.set_mode((width, height))
 
+        self._ui_scale = height / self.LOGICAL_HEIGHT
+        self._update_scaled_life_sprite()
+
         playfield_height = max(200, height - self.MARGIN * 2)
         playfield_width = max(200, (playfield_height * 6) // 7)
-        self.playfield = pygame.Surface((playfield_width, playfield_height))
         self.playfield_rect = pygame.Rect(
             self.MARGIN, self.MARGIN, playfield_width, playfield_height
         )
@@ -240,25 +275,28 @@ class Renderer:
         self.background.blit(title, (x, y))
 
     def _draw_hp_bar(self, lives: int) -> None:
-        if self.life_sprite is None:
+        if self._life_sprite_scaled is None:
             return
-        x = self.hud_rect.x + 28
-        y = self.hud_rect.y + 76
-        spacing = self.life_sprite.get_width() + 8
+        x = self.hud_rect.x + round(28 * self._ui_scale)
+        y = self.hud_rect.y + round(76 * self._ui_scale)
+        spacing = self._life_sprite_scaled.get_width() + round(8 * self._ui_scale)
         for i in range(lives):
-            self.screen.blit(self.life_sprite, (x + i * spacing, y))
+            self.screen.blit(self._life_sprite_scaled, (x + i * spacing, y))
 
     def _draw_playfield_pause_overlay(self, local_mouse_pos: tuple[int, int]) -> None:
-        overlay = pygame.Surface(self.playfield.get_size(), pygame.SRCALPHA)
+        target = self.screen.subsurface(self.playfield_rect)
+        overlay = pygame.Surface(self.playfield_rect.size, pygame.SRCALPHA)
         overlay.fill((12, 10, 24, 175))
-        self.playfield.blit(overlay, (0, 0))
+        target.blit(overlay, (0, 0))
 
         text_surf = self.pause_font.render("Partida en pausa", True, (245, 240, 255))
-        text_rect = text_surf.get_rect(center=(self.playfield.get_width() // 2, self.playfield.get_height() // 2 - 20))
-        self.playfield.blit(text_surf, text_rect)
+        text_rect = text_surf.get_rect(
+            center=(self.playfield_rect.width // 2, self.playfield_rect.height // 2 - 20)
+        )
+        target.blit(text_surf, text_rect)
 
-        self._draw_button(self.playfield, self.resume_button_rect, "Reanudar", local_mouse_pos)
-        self._draw_button(self.playfield, self.pause_menu_button_rect, "Volver al menú", local_mouse_pos)
+        self._draw_button(target, self.resume_button_rect, "Reanudar", local_mouse_pos)
+        self._draw_button(target, self.pause_menu_button_rect, "Volver al menú", local_mouse_pos)
 
     def render_menu(self, mouse_pos: tuple[int, int]) -> None:
         self.screen.fill((16, 16, 28))
@@ -404,9 +442,16 @@ class Renderer:
             self.playfield.blit(self._playfield_bg, (0, 0))
         entity_manager.draw()
 
+        if self.playfield.get_size() == self.playfield_rect.size:
+            self.screen.blit(self.playfield, self.playfield_rect.topleft)
+        else:
+            scaled_playfield = pygame.transform.smoothscale(
+                self.playfield, self.playfield_rect.size
+            )
+            self.screen.blit(scaled_playfield, self.playfield_rect.topleft)
+
         if paused:
             local_mouse = (mouse_pos[0] - self.playfield_rect.x, mouse_pos[1] - self.playfield_rect.y)
             self._draw_playfield_pause_overlay(local_mouse)
 
-        self.screen.blit(self.playfield, self.playfield_rect.topleft)
         pygame.display.flip()
