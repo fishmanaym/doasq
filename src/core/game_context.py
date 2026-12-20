@@ -17,6 +17,10 @@ class GameContext:
         self.elapsed_time = 0.0
         self.clock.tick(60)
 
+    def resume(self) -> None:
+        """Descarta el tiempo transcurrido durante una pausa."""
+        self.clock.tick(60)
+
     def tick(self) -> float:
         """Avanza el reloj a 60 FPS y devuelve dt en segundos."""
         self.dt = min(self.clock.tick(60) / 1000.0, 0.05)

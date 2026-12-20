@@ -191,10 +191,7 @@ class Game:
     def _playfield_click_pos(self, event: pygame.event.Event) -> tuple[int, int] | None:
         if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
             return None
-        return (
-            event.pos[0] - self.renderer.playfield_rect.x,
-            event.pos[1] - self.renderer.playfield_rect.y,
-        )
+        return self.renderer.to_playfield_pos(event.pos)
 
     def _toggle_pause(self) -> None:
         if self.state == "playing":
@@ -202,7 +199,7 @@ class Game:
             self.audio_manager.play_sfx("pause")
         elif self.state == "paused":
             self.audio_manager.play_sfx("button_click")
-            self.context.clock.tick(60)
+            self.context.resume()
             self.state = "playing"
 
     def handle_events(self) -> None:

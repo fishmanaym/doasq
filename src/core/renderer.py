@@ -283,6 +283,24 @@ class Renderer:
         for i in range(lives):
             self.screen.blit(self._life_sprite_scaled, (x + i * spacing, y))
 
+    def to_playfield_pos(self, pos: tuple[int, int]) -> tuple[int, int]:
+        return (pos[0] - self.playfield_rect.x, pos[1] - self.playfield_rect.y)
+
+    def _draw_volume_control(
+        self,
+        label: str,
+        volume: float,
+        down_rect: pygame.Rect,
+        up_rect: pygame.Rect,
+        mouse_pos: tuple[int, int],
+    ) -> None:
+        lbl_surf = self.small_font.render(label, True, (235, 230, 250))
+        self.screen.blit(lbl_surf, (down_rect.x - 170, down_rect.y + 8))
+        self._draw_button(self.screen, down_rect, "-", mouse_pos, font=self.small_font)
+        val_surf = self.small_font.render(f"{int(volume * 100)}%", True, (255, 255, 255))
+        self.screen.blit(val_surf, (down_rect.right + 14, down_rect.y + 8))
+        self._draw_button(self.screen, up_rect, "+", mouse_pos, font=self.small_font)
+
     def _draw_playfield_pause_overlay(self, local_mouse_pos: tuple[int, int]) -> None:
         target = self.screen.subsurface(self.playfield_rect)
         overlay = pygame.Surface(self.playfield_rect.size, pygame.SRCALPHA)
@@ -392,21 +410,12 @@ class Renderer:
         vol_title = self.hud_font.render("Volumen", True, (225, 210, 255))
         self.screen.blit(vol_title, (self.music_vol_down_rect.x - 170, self.music_vol_down_rect.y - 44))
 
-        # Música
-        m_lbl = self.small_font.render("Música", True, (235, 230, 250))
-        self.screen.blit(m_lbl, (self.music_vol_down_rect.x - 170, self.music_vol_down_rect.y + 8))
-        self._draw_button(self.screen, self.music_vol_down_rect, "-", mouse_pos, font=self.small_font)
-        m_val = self.small_font.render(f"{int(music_volume * 100)}%", True, (255, 255, 255))
-        self.screen.blit(m_val, (self.music_vol_down_rect.right + 14, self.music_vol_down_rect.y + 8))
-        self._draw_button(self.screen, self.music_vol_up_rect, "+", mouse_pos, font=self.small_font)
-
-        # Efectos
-        s_lbl = self.small_font.render("Efectos", True, (235, 230, 250))
-        self.screen.blit(s_lbl, (self.sfx_vol_down_rect.x - 170, self.sfx_vol_down_rect.y + 8))
-        self._draw_button(self.screen, self.sfx_vol_down_rect, "-", mouse_pos, font=self.small_font)
-        s_val = self.small_font.render(f"{int(sfx_volume * 100)}%", True, (255, 255, 255))
-        self.screen.blit(s_val, (self.sfx_vol_down_rect.right + 14, self.sfx_vol_down_rect.y + 8))
-        self._draw_button(self.screen, self.sfx_vol_up_rect, "+", mouse_pos, font=self.small_font)
+        self._draw_volume_control(
+            "Música", music_volume, self.music_vol_down_rect, self.music_vol_up_rect, mouse_pos
+        )
+        self._draw_volume_control(
+            "Efectos", sfx_volume, self.sfx_vol_down_rect, self.sfx_vol_up_rect, mouse_pos
+        )
 
         self._draw_button(
             self.screen,
@@ -451,7 +460,6 @@ class Renderer:
             self.screen.blit(scaled_playfield, self.playfield_rect.topleft)
 
         if paused:
-            local_mouse = (mouse_pos[0] - self.playfield_rect.x, mouse_pos[1] - self.playfield_rect.y)
-            self._draw_playfield_pause_overlay(local_mouse)
+            self._draw_playfield_pause_overlay(self.to_playfield_pos(mouse_pos))
 
         pygame.display.flip()
