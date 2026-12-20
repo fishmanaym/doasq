@@ -60,7 +60,7 @@ class EntityManager:
         lives_before = self.player.lives if self.player is not None else 0
 
         # Balas de los enemigos hacia el jugador
-        if self.player is not None and self.player.lives > 0:
+        if self.player is not None:
             player_rect = self.player.get_rect()
             for bullet in self.bullets:
                 if not bullet.is_alive or bullet.from_player:
@@ -68,8 +68,8 @@ class EntityManager:
 
                 if player_rect.colliderect(bullet.get_rect()):
                     self.player.take_damage(1)
-                    bullet.kill() 
-                    break            
+                    bullet.kill()
+                    break
 
             # Si el jugador se choca con un enemigo
             for enemy in self.enemies:

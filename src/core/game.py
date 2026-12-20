@@ -22,7 +22,7 @@ VOLUME_STEP = 0.1
 class Game:
     """Gestiona el ciclo principal del juego, eventos, actualización y dibujado."""
 
-    def __init__(self, width: int = 1280, height: int = 720) -> None:
+    def __init__(self) -> None:
         pygame.init()
         self.running = True
         self.state: GameState = "menu"
@@ -40,7 +40,6 @@ class Game:
         self.context = GameContext(self._playfield)
         self.keybinds = Keybinds(**saved_settings["keybinds"])
         self.rebinding_action: str | None = None
-        
 
         self._asset_manager = AssetManager()
         self.renderer.set_background(self._asset_manager.get_sprite(SpriteId.BACKGROUND))
@@ -292,7 +291,7 @@ class Game:
         self.player.shooting = keys[self.keybinds.shot_key]
 
     def _check_end_conditions(self) -> None:
-        if self.player.lives <= 0:
+        if not self.player.is_alive:
             self.state = "defeat"
             self.audio_manager.play_sfx("defeat")
         elif self.entity_manager.boss is not None and self.entity_manager.boss.is_completed:

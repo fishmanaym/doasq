@@ -76,11 +76,15 @@ class Player(Entity):
             self.invulnerable_timer = max(0.0, self.invulnerable_timer - self.context.dt)
 
     def take_damage(self, amount: int = 1) -> None:
-        if self.invulnerable_timer > 0 or self.lives <= 0:
+        if self.invulnerable_timer > 0:
             return
-        self.lives = max(0, self.lives - amount)
+        self.lives = self.lives - amount
         self.invulnerable_timer = self.invulnerable_duration
 
     def draw(self) -> None:
         if self.invulnerable_timer <= 0 or int(self.invulnerable_timer / 0.08) % 2 == 0:
             super().draw()
+
+    @property
+    def is_alive(self) -> bool:
+        return self.lives >= 0
