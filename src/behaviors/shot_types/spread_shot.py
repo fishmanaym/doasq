@@ -3,10 +3,10 @@ from math import radians
 import pygame
 
 from ..move_types import StraightMove
-from .shot_type import BulletSpec, ShotType
+from .shot_type import BulletSpec, CooldownShotType
 
 
-class SpreadShot(ShotType):
+class SpreadShot(CooldownShotType):
     """Dispara varias balas formando un abanico."""
 
     def __init__(

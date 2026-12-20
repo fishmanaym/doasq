@@ -3,10 +3,10 @@ from math import pi, radians
 import pygame
 
 from ..move_types import CurvingMove, MoveType, StraightMove
-from .shot_type import BulletSpec, ShotType
+from .shot_type import BulletSpec, CooldownShotType
 
 
-class SpiralShot(ShotType):
+class SpiralShot(CooldownShotType):
     """Dispara balas en espiral rotando el ángulo en cada disparo."""
 
     def __init__(

@@ -3,10 +3,10 @@ from math import radians
 import pygame
 
 from ..move_types import StraightMove
-from .shot_type import BulletSpec, ShotType
+from .shot_type import BulletSpec, CooldownShotType
 
 
-class StraightShot(ShotType):
+class StraightShot(CooldownShotType):
     """Dispara una bala en línea recta."""
 
     def __init__(

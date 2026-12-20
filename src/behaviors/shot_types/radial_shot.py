@@ -3,10 +3,10 @@ from math import pi, radians
 import pygame
 
 from ..move_types import StraightMove
-from .shot_type import BulletSpec, ShotType
+from .shot_type import BulletSpec, CooldownShotType
 
 
-class RadialShot(ShotType):
+class RadialShot(CooldownShotType):
     """Dispara balas distribuidas uniformemente en 360 grados."""
 
     def __init__(

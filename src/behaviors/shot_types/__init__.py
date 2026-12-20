@@ -1,5 +1,5 @@
 from .radial_shot import RadialShot
-from .shot_type import BulletSpec, CombinedShot, NoShot, ShotType
+from .shot_type import BulletSpec, CombinedShot, CooldownShotType, NoShot, ShotType
 from .spiral_shot import SpiralShot
 from .spread_shot import SpreadShot
 from .straight_shot import StraightShot
@@ -9,6 +9,7 @@ __all__ = [
     "AlternatingShot",
     "BulletSpec",
     "CombinedShot",
+    "CooldownShotType",
     "NoShot",
     "RadialShot",
     "RandomSpriteShot",
