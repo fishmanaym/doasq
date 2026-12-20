@@ -21,8 +21,7 @@ from behaviors.shot_types import (
     SpreadShot,
     StraightShot,
 )
-from entities import Enemy
-from entities.boss import Boss, BossPhase
+from entities import Boss, BossPhase, Enemy
 
 from .assets import AssetManager, PhasedSpriteId, SpriteId
 from .game_context import GameContext
