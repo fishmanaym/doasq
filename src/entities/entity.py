@@ -1,10 +1,10 @@
 import pygame
 
-from core.game_context import GameContext
+from .protocols import EntityContext
 
 
 class Entity:
-    def __init__(self, context: GameContext, x: float, y: float, sprite: pygame.Surface) -> None:
+    def __init__(self, context: EntityContext, x: float, y: float, sprite: pygame.Surface) -> None:
         self.x = x
         self.y = y
         self.sprite = sprite

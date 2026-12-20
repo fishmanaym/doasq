@@ -1,17 +1,12 @@
-from __future__ import annotations
-
-from dataclasses import asdict, dataclass
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
 
 import pygame
 
-from .enemy import Enemy
+from behaviors.move_types import MoveType
+from behaviors.shot_types import ShotType
 
-# for avoiding circular references
-if TYPE_CHECKING:
-    from behaviors.move_types import MoveType
-    from behaviors.shot_types import ShotType
-    from core import GameContext
+from .enemy import Enemy
+from .protocols import EntityContext
 
 
 @dataclass
@@ -23,9 +18,20 @@ class BossPhase:
 
 class Boss(Enemy):
     def __init__(
-        self, context: GameContext, x: float, y: float, move_type: MoveType, *phases: BossPhase
+        self, context: EntityContext, x: float, y: float, move_type: MoveType, *phases: BossPhase
     ) -> None:
-        super().__init__(context, x, y, move_type=move_type, **asdict(phases[0]))
+        if not phases:
+            raise ValueError("Boss requires at least one BossPhase")
+        initial = phases[0]
+        super().__init__(
+            context,
+            x,
+            y,
+            sprite=initial.sprite,
+            hp=initial.hp,
+            move_type=move_type,
+            shot_type=initial.shot_type,
+        )
         self._phases = phases
         self._current_phase = 0
 

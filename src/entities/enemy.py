@@ -1,23 +1,17 @@
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
 import pygame
+
+from behaviors.move_types import MoveType
+from behaviors.shot_types import ShotType
 
 from .bullet import Bullet
 from .entity import Entity
-
-# for avoiding circular references
-if TYPE_CHECKING:
-    from behaviors.move_types import MoveType
-    from behaviors.shot_types import ShotType
-    from core import GameContext
+from .protocols import EntityContext
 
 
 class Enemy(Entity):
     def __init__(
         self,
-        context: GameContext,
+        context: EntityContext,
         x: float,
         y: float,
         sprite: pygame.Surface,
@@ -35,11 +29,7 @@ class Enemy(Entity):
 
     @property
     def is_alive(self) -> bool:
-        if self.in_bounds:
-            self._has_entered_screen = True
-            return self.hp > 0 and self.in_bounds
-        else:
-            return not self._has_entered_screen
+        return self.hp > 0 and (self.in_bounds or not self._has_entered_screen)
 
     def take_damage(self, amount: int = 1) -> None:
         if self.hp <= 0:
@@ -52,9 +42,11 @@ class Enemy(Entity):
             self._hit_flash_timer = max(0.0, self._hit_flash_timer - self.context.dt)
 
         self.x, self.y = self._move((self.x, self.y), self.context.dt)
+        if self.in_bounds:
+            self._has_entered_screen = True
+
         bullet_specs = self._shoot(self.x, self.y, self.context.elapsed_time)
-        bullets = [Bullet(self.context, *spec) for spec in bullet_specs]
-        return bullets
+        return [Bullet(self.context, *spec) for spec in bullet_specs]
 
     def draw(self) -> None:
         if self._hit_flash_timer > 0 and int(self._hit_flash_timer / 0.06) % 2 == 1:

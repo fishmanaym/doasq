@@ -1,19 +1,14 @@
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
 from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
 from .player import Player
+from .protocols import AudioSink
 
-if TYPE_CHECKING:
-    from core.audio_manager import AudioManager
 
 class EntityManager:
     """Almacena y gestiona todas las entidades activas del juego."""
 
-    def __init__(self, player: Player | None = None, audio_manager: AudioManager | None = None,) -> None:
+    def __init__(self, player: Player | None = None, audio_manager: AudioSink | None = None) -> None:
         self.player = player
         self.audio_manager = audio_manager
         self.enemies: list[Enemy] = []

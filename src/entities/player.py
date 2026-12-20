@@ -1,17 +1,12 @@
-from __future__ import annotations
-
 from math import sqrt
-from typing import TYPE_CHECKING
 
 import pygame
 
-from core.game_context import GameContext
+from behaviors.shot_types import ShotType
 
 from .bullet import Bullet
 from .entity import Entity
-
-if TYPE_CHECKING:
-    from behaviors.shot_types import ShotType
+from .protocols import EntityContext
 
 
 class Player(Entity):
@@ -19,48 +14,47 @@ class Player(Entity):
 
     def __init__(
         self,
-        context: GameContext,
+        context: EntityContext,
         x: float,
         y: float,
         sprite: pygame.Surface,
         shot_type: ShotType,
-        lives=3,
-        movement_speed=400,
+        lives: int = 3,
+        movement_speed: float = 400.0,
     ) -> None:
         super().__init__(context, x, y, sprite)
         self.lives = lives
-        self.default_movement_speed = movement_speed
         self.movement_speed = movement_speed
         self.focused = False
         self.shooting = False
-        self.__shoot = shot_type
+        self._shoot = shot_type
         self.invulnerable_timer = 0.0
         self.invulnerable_duration = 1.0
 
-    def move(self, direction) -> None:
+    def move(self, direction: tuple[int, int]) -> None:
         movement = self.movement_speed * self.context.dt
         if self.focused:
             movement /= 2
         if direction[0] * direction[1] != 0:
             movement /= self.SQRT_2
-        self.__move_horizontal(movement * direction[0])
-        self.__move_vertical(movement * direction[1])
+        self._move_horizontal(movement * direction[0])
+        self._move_vertical(movement * direction[1])
 
     def act(self) -> list[Bullet]:
         if not self.shooting:
             return []
 
         top_y = self.y - self.sprite.get_height() / 2
-        bullet_specs = self.__shoot(self.x, top_y, self.context.elapsed_time)
+        bullet_specs = self._shoot(self.x, top_y, self.context.elapsed_time)
         return [Bullet(self.context, *spec) for spec in bullet_specs]
 
-    def __move_horizontal(self, movement: float) -> None:
+    def _move_horizontal(self, movement: float) -> None:
         half_width = self.sprite.get_width() / 2
         min_x = half_width
         max_x = self.context.screen.get_width() - half_width
         self.x = min(max(min_x, self.x + movement), max_x)
 
-    def __move_vertical(self, movement: float) -> None:
+    def _move_vertical(self, movement: float) -> None:
         half_height = self.sprite.get_height() / 2
         min_y = half_height
         max_y = self.context.screen.get_height() - half_height
