@@ -23,6 +23,7 @@ class Renderer:
         height: int = LOGICAL_HEIGHT,
         life_sprite: pygame.Surface | None = None,
         bg_sprite: pygame.Surface | None = None,
+        fullscreen: bool = False,
     ) -> None:
         self._life_sprite_raw: pygame.Surface | None = None
         self._life_sprite_scaled: pygame.Surface | None = None
@@ -43,7 +44,7 @@ class Renderer:
         self.keybind_button_rects: dict[str, pygame.Rect] = {}
         self.resolution_button_rects: dict[tuple[int, int], pygame.Rect] = {}
         self.fullscreen_button_rect = pygame.Rect(0, 0, 1, 1)
-        self.fullscreen = False
+        self.fullscreen = fullscreen
         self.windowed_size: tuple[int, int] = (width, height)
         self.music_vol_down_rect = pygame.Rect(0, 0, 1, 1)
         self.music_vol_up_rect = pygame.Rect(0, 0, 1, 1)

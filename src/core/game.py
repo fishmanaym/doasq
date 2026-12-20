@@ -12,6 +12,7 @@ from .enemy_loader import load_enemies
 from .game_context import GameContext
 from .keybinds import Keybinds
 from .renderer import Renderer
+from .settings_manager import SettingsManager
 from .spawn_scheduler import SpawnScheduler
 
 GameState = Literal["menu", "playing", "paused", "victory", "defeat", "settings"]
@@ -25,12 +26,19 @@ class Game:
         pygame.init()
         self.running = True
         self.state: GameState = "menu"
-        self.renderer = Renderer(width, height)
+        self.settings_manager = SettingsManager()
+        saved_settings = self.settings_manager.load()
+        saved_w, saved_h = saved_settings["windowed_size"]
+        self.renderer = Renderer(
+            saved_w,
+            saved_h,
+            fullscreen=saved_settings["fullscreen"],
+        )
         self.renderer.render_menu(pygame.mouse.get_pos())
         pygame.event.pump()
         self._playfield = self.renderer.playfield
         self.context = GameContext(self._playfield)
-        self.keybinds = Keybinds()
+        self.keybinds = Keybinds(**saved_settings["keybinds"])
         self.rebinding_action: str | None = None
         
 
@@ -44,6 +52,8 @@ class Game:
         self.renderer.life_sprite = self._asset_manager.get_sprite(SpriteId.LIFE, size=(64, 64))
 
         self.audio_manager = AudioManager(self._asset_manager)
+        self.audio_manager.set_music_volume(saved_settings["music_volume"])
+        self.audio_manager.set_sfx_volume(saved_settings["sfx_volume"])
         self._setup_run()
 
     def _setup_run(self) -> None:
@@ -99,15 +109,20 @@ class Game:
         self.rebinding_action = None
         self.state = "menu"
 
+    def _save_settings(self) -> None:
+        self.settings_manager.save(self.keybinds, self.audio_manager, self.renderer)
+
     def change_resolution(self, width: int, height: int) -> None:
         self.renderer.set_resolution(width, height, fullscreen=False)
         self._playfield = self.renderer.playfield
         self.context.set_screen(self._playfield)
+        self._save_settings()
 
     def toggle_fullscreen(self) -> None:
         self.renderer.toggle_fullscreen()
         self._playfield = self.renderer.playfield
         self.context.set_screen(self._playfield)
+        self._save_settings()
 
     def _is_start_menu_event(self, event: pygame.event.Event) -> bool:
         clicked_start_button = (
@@ -150,6 +165,7 @@ class Game:
         if self.renderer.reset_keybinds_button_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.keybinds.reset_defaults()
+            self._save_settings()
             return
 
         for res, rect in self.renderer.resolution_button_rects.items():
@@ -166,15 +182,19 @@ class Game:
         if self.renderer.music_vol_down_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.audio_manager.set_music_volume(self.audio_manager.music_volume - VOLUME_STEP)
+            self._save_settings()
         elif self.renderer.music_vol_up_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.audio_manager.set_music_volume(self.audio_manager.music_volume + VOLUME_STEP)
+            self._save_settings()
         elif self.renderer.sfx_vol_down_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.audio_manager.set_sfx_volume(self.audio_manager.sfx_volume - VOLUME_STEP)
+            self._save_settings()
         elif self.renderer.sfx_vol_up_rect.collidepoint(pos):
             self.audio_manager.play_sfx("button_click")
             self.audio_manager.set_sfx_volume(self.audio_manager.sfx_volume + VOLUME_STEP)
+            self._save_settings()
 
     def _is_return_menu_event(self, event: pygame.event.Event) -> bool:
         clicked_return_button = (
@@ -224,6 +244,7 @@ class Game:
                         else:
                             self.keybinds.rebind(self.rebinding_action, event.key)
                             self.rebinding_action = None
+                            self._save_settings()
                     continue
 
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -317,4 +338,5 @@ class Game:
 
             self.draw()
 
+        self._save_settings()
         pygame.quit()
