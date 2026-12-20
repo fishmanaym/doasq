@@ -37,7 +37,7 @@ Algunos recursos gráficos y de audio proceden de terceros y, por tanto, mantien
   - `pencil.png` — [Lápiz de grafito](https://es.vecteezy.com/png/24097984-lapiz-de-grafito) por *Andres Ramos* en Vecteezy
   - `eraser.png` — [Borrador](https://es.vecteezy.com/png/89511987-rosado-azul-borrador-para-colegio-trabajar-caucho-borrador-herramienta-para-escritorio-oficina-lapiz-borrador-suministrar) por *Siam Ahmad* en Vecteezy
   - `pencil_sharpener.png` — [Black Pencil Sharpener](https://purepng.com/photo/671/objects-black-pencil-sharpener) por *Momo* en PurePNG
-  - `background.png` — *(pendiente de enlace)*
+  - `background.png` — [Papel cuadrícula](https://es.vecteezy.com/png/76802473-blanco-blanco-sabana-de-grafico-papel-presentando-un-sutil-cuadricula-modelo-y-texturizado-superficie-ideal-para-diseno-educacion-o-creativo-proyectos) por *Khairil Alvin Gaffar* en Vecteezy
 - **Música y efectos de sonido** (`src/assets/audios/`):
   - `bgm.mp3` — [クイズの部屋](https://opentracks.com/bgm/detail/15270) por *shimtone* en OpenTracks
   - Efectos de sonido (`shoot.mp3`, `enemy_hit.mp3`, `enemy_death.mp3`, `player_hurt.mp3`, `button_click.mp3`, `pause.mp3`, `victory.mp3`, `defeat.mp3`) — [OpenTracks](https://opentracks.com)
