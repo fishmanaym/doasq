@@ -83,6 +83,7 @@ class Game:
             self.context,
             self._playfield,
             self._asset_manager,
+            target_pos=lambda: (self.player.x, self.player.y),
         )
 
 
