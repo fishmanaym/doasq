@@ -21,6 +21,7 @@ class Player(Entity):
         shot_type: ShotType,
         lives: int = 3,
         movement_speed: float = 400.0,
+        hitbox_size: int = 8
     ) -> None:
         super().__init__(context, x, y, sprite)
         self.lives = lives
@@ -30,6 +31,7 @@ class Player(Entity):
         self._shoot = shot_type
         self.invulnerable_timer = 0.0
         self.invulnerable_duration = 1.0
+        self.hitbox_size = hitbox_size
 
     def move(self, direction: tuple[int, int]) -> None:
         movement = self.movement_speed * self.context.dt
@@ -61,13 +63,9 @@ class Player(Entity):
         self.y = min(max(min_y, self.y + movement), max_y)
 
     def get_rect(self) -> pygame.Rect:
-        """Hitbox centrada en la parte amarilla del lápiz."""
-        width, height = self.sprite.get_size()
-        hitbox_width = round(width * 0.65)
-        hitbox_height = round(height * 0.42)
-
-        offset_y = round(height * 0.05)
-        rect = pygame.Rect(0, 0, hitbox_width, hitbox_height)
+        """Hitbox centrada en el cuerpo del lápiz."""
+        offset_y = round(self.sprite.get_height() * 0.05)
+        rect = pygame.Rect(0, 0, self.hitbox_size, self.hitbox_size)
         rect.center = (round(self.x), round(self.y) + offset_y)
         return rect
 
@@ -84,6 +82,10 @@ class Player(Entity):
     def draw(self) -> None:
         if self.invulnerable_timer <= 0 or int(self.invulnerable_timer / 0.08) % 2 == 0:
             super().draw()
+        if self.focused:
+            center = self.get_rect().center
+            pygame.draw.circle(self.context.screen, (220, 40, 55), center, 5)
+            pygame.draw.circle(self.context.screen, (255, 255, 255), center, 2)
 
     @property
     def is_alive(self) -> bool:
