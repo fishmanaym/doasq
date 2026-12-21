@@ -21,12 +21,14 @@ python src/main.py
 ```text
 src/
 ├── main.py              # Punto de entrada
-├── core/                # Bucle principal, contexto/reloj, cargado de assets, renderizado, audio, controles y spawns
-├── entities/            # Entidades (jugador, enemigos y balas)
-├── behaviors/           # Comportamientos de las entidades (movimiento y disparos)
-└── assets/              
-    ├── audios/          # Musica y efectos
-    └── images/          # Sprites
+├── assets/
+│   ├── audios/          # Música y efectos
+│   └── images/          # Sprites
+├── behaviors/
+│   ├── move_types/      # Patrones de movimiento
+│   └── shot_types/      # Patrones de disparo
+├── core/                # Bucle principal, estados, contexto/reloj, carga de assets, renderizado, audio, controles, configuración y spawns
+└── entities/            # Entidades (jugador, enemigos, jefes y balas)
 ```
 
 ## Créditos
