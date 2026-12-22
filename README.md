@@ -42,11 +42,11 @@ Algunos recursos gráficos y de audio proceden de terceros y, por tanto, mantien
   - `background.png` — [Papel cuadrícula](https://es.vecteezy.com/png/76802473-blanco-blanco-sabana-de-grafico-papel-presentando-un-sutil-cuadricula-modelo-y-texturizado-superficie-ideal-para-diseno-educacion-o-creativo-proyectos) por *Khairil Alvin Gaffar* en Vecteezy
 - **Música y efectos de sonido** (`src/assets/audios/`):
   - `bgm.mp3` — [クイズの部屋](https://opentracks.com/bgm/detail/15270) por *shimtone* en OpenTracks
-  - `shoot.mp3` — [Sonido de Disparo SF (SE2) / Título original SF系射撃音(SE2)](https://opentracks.com/es/se/detail/25) por *Greenfield* en OpenTracks
-  - `enemy_hit.mp3` — [Parálisis, Entumecimiento / Título original 麻痺・しびれ](https://opentracks.com/es/se/detail/23) por *MATSU* en OpenTracks
-  - `enemy_death.mp3` — [Sonido de Nave del Jugador Destruida / Título original 自機ロスト音](https://opentracks.com/es/se/detail/295) por *MATSU* en OpenTracks
-  - `player_hurt.mp3` — [Retumbo / Título original 地響き](https://opentracks.com/es/se/detail/246) por *ミルアージュ* en OpenTracks
-  - `button_click.mp3` — [Sonido de toque / Título original タップ音](https://opentracks.com/es/se/detail/1457) por *NaruIDEA* en OpenTracks
-  - `pause.mp3` — [Sonido de botón de juego / Título original ゲームのボタン音](https://opentracks.com/es/se/detail/1384) por *NaruIDEA* en OpenTracks
-  - `victory.mp3` — [¡Descubrimiento! ¡Éxito! Sonido Alegre / Título original 発見！成功！な嬉しい音](https://opentracks.com/es/se/detail/1463) por *NaruIDEA* en OpenTracks
-  - `defeat.mp3` — [Cuando Estás Abatido / Título original しょんぼりした時](https://opentracks.com/es/se/detail/9) por *MATSU* en OpenTracks
+  - `shoot.mp3` — [SF系射撃音(SE2)](https://opentracks.com/se/detail/25) por *Greenfield* en OpenTracks
+  - `enemy_hit.mp3` — [麻痺・しびれ](https://opentracks.com/se/detail/23) por *MATSU* en OpenTracks
+  - `enemy_death.mp3` — [自機ロスト音](https://opentracks.com/se/detail/295) por *MATSU* en OpenTracks
+  - `player_hurt.mp3` — [地響き](https://opentracks.com/se/detail/246) por *ミルアージュ* en OpenTracks
+  - `button_click.mp3` — [タップ音](https://opentracks.com/se/detail/1457) por *NaruIDEA* en OpenTracks
+  - `pause.mp3` — [ゲームのボタン音](https://opentracks.com/se/detail/1384) por *NaruIDEA* en OpenTracks
+  - `victory.mp3` — [発見！成功！な嬉しい音](https://opentracks.com/se/detail/1463) por *NaruIDEA* en OpenTracks
+  - `defeat.mp3` — [しょんぼりした時](https://opentracks.com/se/detail/9) por *MATSU* en OpenTracks
